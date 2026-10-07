@@ -182,6 +182,47 @@ for (var contentType in contentTypes) {
   })(contentType)
 }
 
+/* browser layout mode setting */
+var layoutCards = Array.from(document.querySelectorAll('.settings-layout-card'))
+var layoutModeStandard = document.getElementById('layout-mode-standard')
+var layoutModeIslamic = document.getElementById('layout-mode-islamic')
+var layoutModeMinimalist = document.getElementById('layout-mode-minimalist')
+
+function selectLayoutMode (mode) {
+  var activeMode = mode || 'standard'
+  layoutCards.forEach(function (card) {
+    if (card.getAttribute('data-mode') === activeMode) {
+      card.classList.add('selected')
+      card.setAttribute('aria-checked', 'true')
+    } else {
+      card.classList.remove('selected')
+      card.setAttribute('aria-checked', 'false')
+    }
+  })
+  if (layoutModeStandard) layoutModeStandard.checked = (activeMode === 'standard')
+  if (layoutModeIslamic) layoutModeIslamic.checked = (activeMode === 'islamic')
+  if (layoutModeMinimalist) layoutModeMinimalist.checked = (activeMode === 'minimalist')
+}
+
+settings.get('uiLayoutMode', function (value) {
+  selectLayoutMode(value || 'standard')
+})
+
+layoutCards.forEach(function (card) {
+  card.addEventListener('click', function () {
+    var mode = card.getAttribute('data-mode')
+    selectLayoutMode(mode)
+    settings.set('uiLayoutMode', mode)
+  })
+
+  card.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault()
+      card.click()
+    }
+  })
+})
+
 /* dark mode setting */
 var darkModeNever = document.getElementById('dark-mode-never')
 var darkModeNight = document.getElementById('dark-mode-night')

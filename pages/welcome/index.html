@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'" />
+    <title>Welcome to Amni Browser</title>
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../ext/icons/iconfont.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <div class="welcome-wrapper">
+      <header class="welcome-header">
+        <div class="brand-badge">AMNI BROWSER</div>
+        <h1 class="welcome-title">Crafted for Clarity and Ethical Focus</h1>
+        <p class="welcome-subtitle">
+          Configure your experience before you begin. You can change these preferences at any time in Settings.
+        </p>
+      </header>
+
+      <!-- Step 1: Mandatory Layout and Theme Selection -->
+      <section id="step-layout" class="wizard-step active">
+        <div class="section-heading">
+          <span class="step-badge">Step 1 of 2</span>
+          <h2>Select Browser Layout</h2>
+          <p>Choose the interface style that best fits your workflow.</p>
+        </div>
+
+        <div class="layout-grid" role="radiogroup" aria-label="Browser Layout Modes">
+          <!-- Standard Layout Option -->
+          <div class="layout-card selected" data-mode="standard" tabindex="0" role="radio" aria-checked="true">
+            <div class="card-radio-indicator">
+              <span class="radio-dot"></span>
+            </div>
+            <div class="card-preview standard-preview">
+              <div class="preview-tier-top">
+                <div class="preview-tab active">Tab 1</div>
+                <div class="preview-tab">Tab 2</div>
+                <div class="preview-add-tab">+</div>
+              </div>
+              <div class="preview-tier-bottom">
+                <div class="preview-nav-icons">&lt; &gt; &#8634;</div>
+                <div class="preview-address-bar">https://example.com</div>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3 class="card-title">Standard Browser</h3>
+              <p class="card-description">
+                Classic two-tier layout with a dedicated top tab strip and a permanent navigation toolbar. Familiar and intuitive for everyone.
+              </p>
+            </div>
+          </div>
+
+          <!-- Islamic Layout Option -->
+          <div class="layout-card" data-mode="islamic" tabindex="0" role="radio" aria-checked="false">
+            <div class="card-radio-indicator">
+              <span class="radio-dot"></span>
+            </div>
+            <div class="card-preview islamic-preview">
+              <div class="preview-tier-top">
+                <div class="preview-tab active">Tab 1</div>
+                <div class="preview-tab">Tab 2</div>
+                <div class="preview-add-tab">+</div>
+              </div>
+              <div class="preview-tier-bottom">
+                <div class="preview-nav-icons">&lt; &gt; &#8634;</div>
+                <div class="preview-address-bar">https://example.com</div>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3 class="card-title">Islamic Theme</h3>
+              <p class="card-description">
+                Serene emerald slate palette, warm calligraphic gold accents, and a calm atmosphere designed for mindful, ethical digital spaces.
+              </p>
+            </div>
+          </div>
+
+          <!-- Minimalist Layout Option -->
+          <div class="layout-card" data-mode="minimalist" tabindex="0" role="radio" aria-checked="false">
+            <div class="card-radio-indicator">
+              <span class="radio-dot"></span>
+            </div>
+            <div class="card-preview minimalist-preview">
+              <div class="preview-single-tier">
+                <div class="preview-tab active">Tab 1 &bull; search or type url</div>
+                <div class="preview-tab">Tab 2</div>
+                <div class="preview-add-tab">+</div>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3 class="card-title">Minimalist</h3>
+              <p class="card-description">
+                Compact single-row interface combining tabs and address bar. Maximum vertical canvas with zero visual distraction.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-selection-area">
+          <div class="section-heading">
+            <h3>Appearance Theme</h3>
+          </div>
+          <div class="theme-options-row">
+            <label class="theme-pill-option">
+              <input type="radio" name="welcomeTheme" value="system" checked />
+              <span class="pill-label">Follow System</span>
+            </label>
+            <label class="theme-pill-option">
+              <input type="radio" name="welcomeTheme" value="dark" />
+              <span class="pill-label">Dark Mode</span>
+            </label>
+            <label class="theme-pill-option">
+              <input type="radio" name="welcomeTheme" value="light" />
+              <span class="pill-label">Light Mode</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="wizard-actions">
+          <button id="btn-to-step-2" class="primary-btn">
+            <span>Continue</span>
+            <i class="i carbon:arrow-right"></i>
+          </button>
+          <button id="btn-quick-start" class="secondary-btn">Skip to Browsing</button>
+        </div>
+      </section>
+
+      <!-- Step 2: Privacy and Feature Tour -->
+      <section id="step-tour" class="wizard-step" hidden>
+        <div class="section-heading">
+          <span class="step-badge">Step 2 of 2</span>
+          <h2>Built-in Protection &amp; Features</h2>
+          <p>Everything you need for an ethical, distraction-free web.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="i carbon:shield-check"></i></div>
+            <h4>Tracker &amp; Ad Blocking</h4>
+            <p>Integrated filters stop invasive surveillance scripts and disruptive banners automatically.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="i carbon:locked"></i></div>
+            <h4>Zero-Knowledge Privacy</h4>
+            <p>Your history, bookmarks, and sessions remain strictly on your local device with zero telemetry.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="i carbon:clean"></i></div>
+            <h4>Distraction-Free Reading</h4>
+            <p>Clean reader view removes sidebars, sponsored feeds, and clickbait to keep you focused.</p>
+          </div>
+        </div>
+
+        <div class="wizard-actions">
+          <button id="btn-back-to-step-1" class="secondary-btn">
+            <i class="i carbon:arrow-left"></i>
+            <span>Back</span>
+          </button>
+          <button id="btn-finish-setup" class="primary-btn">
+            <span>Start Browsing</span>
+            <i class="i carbon:checkmark"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script src="../../js/util/settings/settingsContent.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

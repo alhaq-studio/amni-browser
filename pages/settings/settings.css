@@ -187,3 +187,304 @@ html {
   vertical-align: middle;
   margin-bottom: 0.2em;
 }
+
+/* ==========================================================================
+   Amni Browser Settings Enhancements: Quick Nav & Layout Cards
+   ========================================================================== */
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem 1rem 1rem;
+}
+
+.settings-quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.quick-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.quick-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.quick-nav-pill.welcome-pill {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+  margin-left: auto;
+}
+
+.settings-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.settings-section-header h3 {
+  margin: 0;
+}
+
+.tour-relaunch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.tour-relaunch-link:hover {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.setting-title-label {
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: block;
+  margin-top: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.setting-subtitle-label {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+/* Layout Cards Grid */
+.layout-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.settings-layout-card {
+  position: relative;
+  background: rgba(0, 0, 0, 0.03);
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.dark-mode .settings-layout-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.settings-layout-card:hover {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+.dark-mode .settings-layout-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.settings-layout-card.selected {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.06);
+  box-shadow: 0 0 0 1px #3b82f6;
+}
+
+.dark-mode .settings-layout-card.selected {
+  border-color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  box-shadow: 0 0 0 1px #60a5fa;
+}
+
+.settings-layout-card[data-mode="islamic"].selected {
+  border-color: #c5a059;
+  background: rgba(15, 56, 44, 0.15);
+  box-shadow: 0 0 0 1px #c5a059;
+}
+
+.card-radio-indicator {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dark-mode .card-radio-indicator {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.settings-layout-card.selected .card-radio-indicator {
+  border-color: #3b82f6;
+}
+
+.settings-layout-card[data-mode="islamic"].selected .card-radio-indicator {
+  border-color: #c5a059;
+}
+
+.settings-layout-card.selected .radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.settings-layout-card[data-mode="islamic"].selected .radio-dot {
+  background: #c5a059;
+}
+
+.card-mini-preview {
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.7rem;
+}
+
+.dark-mode .card-mini-preview {
+  background: rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.islamic-preview {
+  background: #0b1d18;
+  border-color: rgba(197, 160, 89, 0.3);
+}
+
+.preview-tier-top {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  padding-bottom: 0.35rem;
+}
+
+.dark-mode .preview-tier-top {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.islamic-preview .preview-tier-top {
+  border-bottom-color: rgba(197, 160, 89, 0.2);
+}
+
+.preview-tab {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+}
+
+.dark-mode .preview-tab {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.preview-tab.active {
+  background: #3b82f6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.islamic-preview .preview-tab.active {
+  background: #0f382c;
+  color: #c5a059;
+  border-bottom: 2px solid #c5a059;
+}
+
+.preview-add {
+  font-weight: 700;
+  opacity: 0.5;
+  margin-left: auto;
+}
+
+.preview-tier-bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.preview-icons {
+  font-family: monospace;
+  opacity: 0.6;
+}
+
+.preview-url {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  font-family: monospace;
+  font-size: 0.65rem;
+}
+
+.dark-mode .preview-url {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.islamic-preview .preview-url {
+  background: #164e43;
+  color: #e8f1ed;
+  border: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+.preview-tier-single {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.card-name {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem 0;
+}
+
+.card-desc {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.hidden-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+

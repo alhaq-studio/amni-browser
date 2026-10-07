@@ -158,10 +158,14 @@ const webviews = {
         height: window.innerHeight
       }
     } else {
-      if (!hasSeparateTitlebar && (window.platformType === 'linux' || window.platformType === 'windows') && !windowIsMaximized && !windowIsFullscreen) {
-        var navbarHeight = 48
+      var navbarEl = document.getElementById('navbar')
+      var navbarHeight
+      if (navbarEl && navbarEl.offsetHeight) {
+        navbarHeight = navbarEl.offsetHeight
+      } else if (!hasSeparateTitlebar && (window.platformType === 'linux' || window.platformType === 'windows') && !windowIsMaximized && !windowIsFullscreen) {
+        navbarHeight = 48
       } else {
-        var navbarHeight = 36
+        navbarHeight = 36
       }
 
       const viewMargins = webviews.viewMargins
@@ -528,6 +532,16 @@ ipc.on('windowFocus', function () {
   if (webviews.placeholderRequests.length === 0 && document.activeElement.tagName !== 'INPUT') {
     webviews.focus()
   }
+})
+
+/* sync layout mode with document attribute and resize webviews */
+settings.listen('uiLayoutMode', function (mode) {
+  var activeMode = mode || 'standard'
+  document.body.setAttribute('data-ui-mode', activeMode)
+  document.documentElement.setAttribute('data-ui-mode', activeMode)
+  requestAnimationFrame(function () {
+    webviews.resize()
+  })
 })
 
 module.exports = webviews

@@ -1,0 +1,123 @@
+/* Islamic Theme Design Tokens and Visual Styles */
+
+:root {
+  --islamic-primary: #0f382c;
+  --islamic-surface: #164e43;
+  --islamic-surface-hover: #1d5f52;
+  --islamic-accent: #c5a059;
+  --islamic-accent-hover: #d8b26e;
+  --islamic-bg: #0b1d18;
+  --islamic-text: #e8f1ed;
+  --islamic-text-muted: #9cbdb3;
+  --islamic-border: rgba(197, 160, 89, 0.25);
+  --islamic-border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+body[data-ui-mode="islamic"] {
+  background-color: var(--islamic-bg) !important;
+  color: var(--islamic-text) !important;
+}
+
+body[data-ui-mode="islamic"] #navbar {
+  background-color: var(--islamic-primary) !important;
+  color: var(--islamic-text) !important;
+  border-bottom: 1px solid var(--islamic-border) !important;
+}
+
+body[data-ui-mode="islamic"] #navbar:before {
+  background: var(--islamic-border) !important;
+}
+
+body[data-ui-mode="islamic"] .tab-strip-tier {
+  background-color: var(--islamic-bg) !important;
+}
+
+body[data-ui-mode="islamic"] .nav-action-bar {
+  background-color: var(--islamic-primary) !important;
+  border-top: 1px solid var(--islamic-border-subtle) !important;
+}
+
+/* Tabs in Islamic mode */
+body[data-ui-mode="islamic"] .tab-item {
+  color: var(--islamic-text-muted) !important;
+  border-radius: 8px 8px 0 0 !important;
+  transition: background-color 0.15s, color 0.15s !important;
+}
+
+body[data-ui-mode="islamic"] .tab-item:hover {
+  background-color: rgba(22, 78, 67, 0.5) !important;
+  color: var(--islamic-text) !important;
+}
+
+body[data-ui-mode="islamic"] .tab-item.active {
+  background-color: var(--islamic-primary) !important;
+  color: var(--islamic-text) !important;
+  border-bottom: 2px solid var(--islamic-accent) !important;
+  font-weight: 500 !important;
+}
+
+/* Navigation buttons in Islamic mode */
+body[data-ui-mode="islamic"] .navbar-action-button {
+  color: var(--islamic-text) !important;
+}
+
+body[data-ui-mode="islamic"] .navbar-action-button:hover {
+  background-color: rgba(22, 78, 67, 0.6) !important;
+  color: var(--islamic-accent) !important;
+}
+
+body[data-ui-mode="islamic"] #add-tab-button {
+  color: var(--islamic-accent) !important;
+}
+
+body[data-ui-mode="islamic"] #add-tab-button:hover {
+  background-color: rgba(22, 78, 67, 0.6) !important;
+}
+
+/* Dedicated URL bar in Islamic mode */
+body[data-ui-mode="islamic"] .url-bar-box {
+  background-color: rgba(11, 29, 24, 0.7) !important;
+  border: 1px solid var(--islamic-border) !important;
+  color: var(--islamic-text) !important;
+}
+
+body[data-ui-mode="islamic"] .url-bar-box:hover,
+body[data-ui-mode="islamic"] .url-bar-box:focus-within {
+  border-color: var(--islamic-accent) !important;
+  box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.3) !important;
+}
+
+body[data-ui-mode="islamic"] .url-security-icon.secure {
+  color: var(--islamic-accent) !important;
+}
+
+body[data-ui-mode="islamic"] .url-bar-text {
+  color: var(--islamic-text) !important;
+}
+
+/* Floating searchbar dropdown in Islamic mode */
+body[data-ui-mode="islamic"] #searchbar {
+  background-color: var(--islamic-bg) !important;
+  color: var(--islamic-text) !important;
+  border: 1px solid var(--islamic-border) !important;
+  border-top: none !important;
+}
+
+body[data-ui-mode="islamic"] #switch-task-button.active {
+  color: var(--islamic-accent) !important;
+}
+
+body[data-ui-mode="islamic"] #tab-editor-input {
+  color: var(--islamic-text) !important;
+}
+
+body[data-ui-mode="islamic"] #tab-editor-input::-webkit-input-placeholder {
+  color: var(--islamic-text) !important;
+  opacity: 0.5 !important;
+}
+
+body[data-ui-mode="islamic"] .searchbar-item:hover,
+body[data-ui-mode="islamic"] .searchbar-item:focus {
+  background-color: var(--islamic-surface) !important;
+  color: var(--islamic-accent) !important;
+}

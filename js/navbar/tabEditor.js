@@ -51,7 +51,8 @@ const tabEditor = {
     }
 
     /* animation */
-    if (tabs.count() > 1) {
+    var isMinimalist = document.body.getAttribute('data-ui-mode') === 'minimalist'
+    if (isMinimalist && tabs.count() > 1) {
       requestAnimationFrame(function () {
         var item = document.querySelector(`.tab-item[data-tab="${tabId}"]`)
         var originCoordinates = item.getBoundingClientRect()
@@ -132,6 +133,15 @@ const tabEditor = {
     document.getElementById('webviews').addEventListener('click', function () {
       tabEditor.hide()
     })
+
+    var tabStripTier = document.getElementById('tab-strip-tier')
+    if (tabStripTier) {
+      tabStripTier.addEventListener('click', function (e) {
+        if (e.target === tabStripTier || e.target.id === 'tabs' || e.target.id === 'mac-window-drag-area') {
+          tabEditor.hide()
+        }
+      })
+    }
   }
 }
 

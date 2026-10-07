@@ -53,18 +53,36 @@
   top: var(--control-space-top);
   right: var(--control-space-right);
   z-index: 4;
-  padding: 0.5em;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-app-region: no-drag !important;
 }
 
 #switch-task-button.active {
   color: royalblue !important;
 }
 
+#switch-task-button i,
 #switch-task-button svg {
-  width: 0.8em;
-  height: 0.8em;
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
   display: block;
-  margin-top: 2px;
+  line-height: 1;
+}
+
+#switch-task-button:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.dark-theme #switch-task-button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 #task-overlay {
   display: flex;

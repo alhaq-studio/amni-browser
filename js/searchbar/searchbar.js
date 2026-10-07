@@ -19,13 +19,36 @@ var searchbar = {
   el: document.getElementById('searchbar'),
   associatedInput: null,
   events: new EventEmitter(),
+  updatePosition: function () {
+    var mode = document.body.getAttribute('data-ui-mode') || 'standard'
+    if (mode === 'minimalist') {
+      searchbar.el.style.left = ''
+      searchbar.el.style.top = ''
+      searchbar.el.style.width = ''
+      searchbar.el.style.maxWidth = ''
+      return
+    }
+    var urlBarBox = document.getElementById('url-bar-box')
+    if (urlBarBox) {
+      var rect = urlBarBox.getBoundingClientRect()
+      searchbar.el.style.left = Math.round(rect.left) + 'px'
+      searchbar.el.style.top = Math.round(rect.bottom) + 'px'
+      searchbar.el.style.width = Math.round(rect.width) + 'px'
+      searchbar.el.style.maxWidth = Math.round(rect.width) + 'px'
+    }
+  },
   show: function (associatedInput) {
     searchbar.el.hidden = false
     searchbar.associatedInput = associatedInput
+    searchbar.updatePosition()
   },
   hide: function () {
     searchbar.associatedInput = null
     searchbar.el.hidden = true
+    searchbar.el.style.left = ''
+    searchbar.el.style.top = ''
+    searchbar.el.style.width = ''
+    searchbar.el.style.maxWidth = ''
 
     searchbarPlugins.clearAll()
   },
@@ -71,5 +94,11 @@ keybindings.defineShortcut('completeSearchbar', function () {
 })
 
 searchbarPlugins.initialize(searchbar.openURL)
+
+window.addEventListener('resize', function () {
+  if (!searchbar.el.hidden) {
+    searchbar.updatePosition()
+  }
+})
 
 module.exports = searchbar

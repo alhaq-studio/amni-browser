@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF Viewer</title>
     <meta name="theme-color" id="meta-theme" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -28,12 +30,16 @@
       <button
         id="download-button"
         class="i carbon:download viewer-ui hidden"
+        title="Download PDF"
+        aria-label="Download PDF"
       ></button>
 
       <button
       id="settings-button"
       class="i carbon:settings-adjust viewer-ui hidden"
       data-label="viewSettings"
+      title="View Settings"
+      aria-label="View Settings"
     ></button>
 
       <div id="settings-dropdown" class="viewer-ui" hidden>
@@ -42,16 +48,22 @@
             class="theme-circle selected"
             data-theme="light"
             data-label="buttonReaderLightTheme"
+            title="Light theme"
+            aria-label="Light theme"
           ></button>
           <button
             class="theme-circle"
             data-theme="sepia"
             data-label="buttonReaderSepiaTheme"
+            title="Sepia theme"
+            aria-label="Sepia theme"
           ></button>
           <button
             class="theme-circle"
             data-theme="dark"
             data-label="buttonReaderDarkTheme"
+            title="Dark theme"
+            aria-label="Dark theme"
           ></button>
         </div>
         <div class="setting-section" id="invert-pdf-section">

@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Security-Policy" content="script-src 'self'" />
+
+    <title>Reader View</title>
 
     <meta name="theme-color" id="meta-theme" />
     <script src="../ext/readability-master/Readability.js"></script>
@@ -17,6 +20,8 @@
       id="settings-button"
       class="i carbon:settings-adjust"
       data-label="buttonReaderSettings"
+      title="Settings"
+      aria-label="Settings"
     ></button>
     <div id="settings-dropdown" hidden>
       <div class="setting-section theme-circles">
@@ -24,16 +29,22 @@
           class="theme-circle selected"
           data-theme="light"
           data-label="buttonReaderLightTheme"
+          title="Light theme"
+          aria-label="Light theme"
         ></button>
         <button
           class="theme-circle"
           data-theme="sepia"
           data-label="buttonReaderSepiaTheme"
+          title="Sepia theme"
+          aria-label="Sepia theme"
         ></button>
         <button
           class="theme-circle"
           data-theme="dark"
           data-label="buttonReaderDarkTheme"
+          title="Dark theme"
+          aria-label="Dark theme"
         ></button>
       </div>
       <div class="setting-section">
@@ -50,11 +61,15 @@
         <button
           id="auto-redirect-no"
           data-string="buttonReaderRedirectNo"
+          title="No"
+          aria-label="No"
         ></button>
         <button
         id="auto-redirect-yes"
         data-string="buttonReaderRedirectYes"
         class="primary"
+        title="Yes"
+        aria-label="Yes"
       ></button>
       </span>
     </div>

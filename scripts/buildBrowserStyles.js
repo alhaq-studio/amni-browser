@@ -20,6 +20,8 @@ const modules = [
   'css/passwordManager.css',
   'css/passwordCapture.css',
   'css/passwordViewer.css',
+  'css/layouts.css',
+  'css/islamicTheme.css',
   'node_modules/dragula/dist/dragula.min.css'
 ]
 

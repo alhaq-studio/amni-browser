@@ -234,7 +234,13 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
     }
   })
 
-  view.setBounds(JSON.parse(boundsString))
+  if (boundsString && boundsString !== 'undefined') {
+    try {
+      view.setBounds(JSON.parse(boundsString))
+    } catch (e) {
+      console.warn('Failed to parse view bounds', boundsString, e)
+    }
+  }
 
   viewMap[id] = view
 
@@ -388,10 +394,13 @@ ipc.on('callViewMethod', function (e, data) {
   var error, result
   try {
     var webContents = viewMap[data.id].webContents
-    var methodOrProp = webContents[data.method]
+    var target = (webContents.navigationHistory && typeof webContents.navigationHistory[data.method] === 'function')
+      ? webContents.navigationHistory
+      : webContents
+    var methodOrProp = target[data.method]
     if (methodOrProp instanceof Function) {
       // call function
-      result = methodOrProp.apply(webContents, data.args)
+      result = methodOrProp.apply(target, data.args)
     } else {
       // set property
       if (data.args && data.args.length > 0) {

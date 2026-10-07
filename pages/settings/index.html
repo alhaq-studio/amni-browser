@@ -12,8 +12,163 @@
 
   <body>
     <div class="short-hero blue-gradient-background">
-      <div class="container">
+      <div class="container hero-content">
         <h2 data-string="settingsPreferencesHeading"></h2>
+        <div class="settings-quick-nav">
+          <a href="#appearance-settings-container" class="quick-nav-pill active">
+            <i class="i carbon:color-palette"></i>
+            <span>Appearance &amp; Layout</span>
+          </a>
+          <a href="#privacy-settings-container" class="quick-nav-pill">
+            <i class="i carbon:shield-check"></i>
+            <span>Privacy &amp; Blocking</span>
+          </a>
+          <a href="#additional-settings-container" class="quick-nav-pill">
+            <i class="i carbon:settings"></i>
+            <span>Additional Features</span>
+          </a>
+          <a href="min://welcome" class="quick-nav-pill welcome-pill">
+            <i class="i carbon:launch"></i>
+            <span>Welcome Setup Tour</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appearance and Layout Settings (Primary Section in Amni Browser) -->
+    <div class="settings-container" id="appearance-settings-container">
+      <div class="settings-section-header">
+        <h3 data-string="settingsAppearanceHeading"></h3>
+        <a href="min://welcome" class="tour-relaunch-link">
+          <i class="i carbon:launch"></i>
+          <span>Re-run Welcome Setup</span>
+        </a>
+      </div>
+
+      <div class="setting-title-label">Browser Layout</div>
+      <div class="setting-subtitle-label">Choose your interface layout mode.</div>
+
+      <div class="layout-cards-grid" id="layout-cards-container" role="radiogroup" aria-label="Browser Layout Modes">
+        <!-- Standard Mode Card -->
+        <div class="settings-layout-card" data-mode="standard" tabindex="0" role="radio" aria-checked="false">
+          <div class="card-radio-indicator">
+            <span class="radio-dot"></span>
+          </div>
+          <div class="card-mini-preview standard-preview">
+            <div class="preview-tier-top">
+              <span class="preview-tab active">Tab 1</span>
+              <span class="preview-tab">Tab 2</span>
+              <span class="preview-add">+</span>
+            </div>
+            <div class="preview-tier-bottom">
+              <span class="preview-icons">&lt; &gt;</span>
+              <span class="preview-url">amni://</span>
+            </div>
+          </div>
+          <div class="card-details">
+            <h4 class="card-name">Standard Browser</h4>
+            <p class="card-desc">Classic two-tier layout with dedicated tab strip and navigation bar.</p>
+          </div>
+          <input type="radio" name="uiLayoutMode" id="layout-mode-standard" value="standard" class="hidden-radio" />
+        </div>
+
+        <!-- Islamic Mode Card -->
+        <div class="settings-layout-card" data-mode="islamic" tabindex="0" role="radio" aria-checked="false">
+          <div class="card-radio-indicator">
+            <span class="radio-dot"></span>
+          </div>
+          <div class="card-mini-preview islamic-preview">
+            <div class="preview-tier-top">
+              <span class="preview-tab active">Tab 1</span>
+              <span class="preview-tab">Tab 2</span>
+              <span class="preview-add">+</span>
+            </div>
+            <div class="preview-tier-bottom">
+              <span class="preview-icons">&lt; &gt;</span>
+              <span class="preview-url">amni://</span>
+            </div>
+          </div>
+          <div class="card-details">
+            <h4 class="card-name">Islamic Theme</h4>
+            <p class="card-desc">Serene emerald slate, mosque night dark, and warm gold accents.</p>
+          </div>
+          <input type="radio" name="uiLayoutMode" id="layout-mode-islamic" value="islamic" class="hidden-radio" />
+        </div>
+
+        <!-- Minimalist Mode Card -->
+        <div class="settings-layout-card" data-mode="minimalist" tabindex="0" role="radio" aria-checked="false">
+          <div class="card-radio-indicator">
+            <span class="radio-dot"></span>
+          </div>
+          <div class="card-mini-preview minimalist-preview">
+            <div class="preview-tier-single">
+              <span class="preview-tab active">Tab 1 (Search / URL)</span>
+              <span class="preview-tab">Tab 2</span>
+              <span class="preview-add">+</span>
+            </div>
+          </div>
+          <div class="card-details">
+            <h4 class="card-name">Minimalist</h4>
+            <p class="card-desc">Compact single-row interface combining tabs and address bar.</p>
+          </div>
+          <input type="radio" name="uiLayoutMode" id="layout-mode-minimalist" value="minimalist" class="hidden-radio" />
+        </div>
+      </div>
+
+      <label
+        for="dark-mode-container"
+        data-string="settingsEnableDarkMode"
+      ></label>
+      <div class="setting-section" id="dark-mode-container">
+        <div class="setting-option">
+          <input type="radio" name="darkMode" id="dark-mode-never" />
+          <label
+            for="dark-mode-never"
+            data-string="settingsDarkModeNever"
+          ></label>
+        </div>
+        <div class="setting-option">
+          <input type="radio" name="darkMode" id="dark-mode-night" />
+          <label
+            for="dark-mode-night"
+            data-string="settingsDarkModeNight"
+          ></label>
+        </div>
+        <div class="setting-option">
+          <input type="radio" name="darkMode" id="dark-mode-always" />
+          <label
+            for="dark-mode-always"
+            data-string="settingsDarkModeAlways"
+          ></label>
+        </div>
+        <div class="setting-option">
+          <input type="radio" name="darkMode" id="dark-mode-system" />
+          <label
+            for="dark-mode-system"
+            data-string="settingsDarkModeSystem"
+          ></label>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-site-theme" />
+        <label
+          for="checkbox-site-theme"
+          data-string="settingsSiteThemeToggle"
+        ></label>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-show-divider" />
+        <label
+          for="checkbox-show-divider"
+          data-string="settingsShowDividerToggle"
+        ></label>
+      </div>
+
+      <div class="setting-section">
+        <label for="setting-language-picker" data-string="settingsLanguageSelection"></label>
+        <select id="setting-language-picker"></select>
       </div>
     </div>
 
@@ -75,66 +230,6 @@
       </div>
 
       <div id="content-type-blocking"></div>
-    </div>
-
-    <div class="settings-container" id="appearance-settings-container">
-      <h3 data-string="settingsAppearanceHeading"></h3>
-
-      <label
-        for="dark-mode-container"
-        data-string="settingsEnableDarkMode"
-      ></label>
-      <div class="setting-section" id="dark-mode-container">
-        <div class="setting-option">
-          <input type="radio" name="darkMode" id="dark-mode-never" />
-          <label
-            for="dark-mode-never"
-            data-string="settingsDarkModeNever"
-          ></label>
-        </div>
-        <div class="setting-option">
-          <input type="radio" name="darkMode" id="dark-mode-night" />
-          <label
-            for="dark-mode-night"
-            data-string="settingsDarkModeNight"
-          ></label>
-        </div>
-        <div class="setting-option">
-          <input type="radio" name="darkMode" id="dark-mode-always" />
-          <label
-            for="dark-mode-always"
-            data-string="settingsDarkModeAlways"
-          ></label>
-        </div>
-        <div class="setting-option">
-          <input type="radio" name="darkMode" id="dark-mode-system" />
-          <label
-            for="dark-mode-system"
-            data-string="settingsDarkModeSystem"
-          ></label>
-        </div>
-      </div>
-
-      <div class="setting-section">
-        <input type="checkbox" id="checkbox-site-theme" />
-        <label
-          for="checkbox-site-theme"
-          data-string="settingsSiteThemeToggle"
-        ></label>
-      </div>
-
-      <div class="setting-section">
-        <input type="checkbox" id="checkbox-show-divider" />
-        <label
-          for="checkbox-show-divider"
-          data-string="settingsShowDividerToggle"
-        ></label>
-      </div>
-
-      <div class="setting-section">
-        <label for="setting-language-picker" data-string="settingsLanguageSelection"></label>
-        <select id="setting-language-picker"></select>
-      </div>
     </div>
 
     <div class="settings-container" id="additional-settings-container">

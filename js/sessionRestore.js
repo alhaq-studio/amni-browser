@@ -80,15 +80,15 @@ const sessionRestore = {
     */
 
     try {
-      // first run, show the tour
-      if (!savedStringData) {
+      // first run, show the welcome onboarding
+      if (!savedStringData || !settings.get('firstRunCompleted')) {
         tasks.setSelected(tasks.add()) // create a new task
 
         var newTab = tasks.getSelected().tabs.add({
-            url: 'https://minbrowser.github.io/min/tour'
+          url: 'min://welcome'
         })
         browserUI.addTab(newTab, {
-         enterEditMode: false
+          enterEditMode: false
         })
         return
       }

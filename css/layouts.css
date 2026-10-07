@@ -1,0 +1,386 @@
+/* Amni Browser Multi-UI Layout Engine */
+
+/* Strict no-drag rule for lower navigation bar and interactive elements */
+#nav-action-bar,
+#nav-action-bar *,
+.navbar-action-button,
+.url-bar-box,
+.url-bar-box *,
+#tabs-inner,
+#tabs-inner * {
+  -webkit-app-region: no-drag !important;
+}
+
+/* ==========================================================================
+   Two-Tier Layout: Standard and Islamic Modes
+   ========================================================================== */
+
+body[data-ui-mode="standard"] #navbar,
+body[data-ui-mode="islamic"] #navbar {
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(76px + var(--control-space-top)) !important;
+  padding-top: var(--control-space-top) !important;
+  padding-left: var(--control-space-left) !important;
+  padding-right: 0 !important;
+  overflow: visible !important;
+}
+
+/* Tier 1: Tab Strip Row */
+body[data-ui-mode="standard"] .tab-strip-tier,
+body[data-ui-mode="islamic"] .tab-strip-tier {
+  display: flex !important;
+  align-items: center !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  width: 100% !important;
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+  padding-right: calc(var(--control-space-right) + 38px) !important;
+}
+
+body[data-ui-mode="standard"] .tab-strip-tier #tabs,
+body[data-ui-mode="islamic"] .tab-strip-tier #tabs {
+  flex: 1 !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  position: relative !important;
+}
+
+body[data-ui-mode="standard"] .navbar-right-actions,
+body[data-ui-mode="islamic"] .navbar-right-actions {
+  display: flex !important;
+  align-items: center !important;
+  padding-right: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Tier 2: Navigation Action Bar */
+body[data-ui-mode="standard"] .nav-action-bar,
+body[data-ui-mode="islamic"] .nav-action-bar {
+  display: flex !important;
+  align-items: center !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  width: 100% !important;
+  padding: 3px 8px 5px 8px !important;
+  gap: 4px !important;
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+}
+
+/* Navigation buttons in Tier 2 */
+body[data-ui-mode="standard"] #toolbar-navigation-buttons,
+body[data-ui-mode="islamic"] #toolbar-navigation-buttons {
+  display: flex !important;
+  align-items: center !important;
+  width: auto !important;
+  overflow: visible !important;
+  gap: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+body[data-ui-mode="standard"].is-edit-mode #toolbar-navigation-buttons,
+body[data-ui-mode="islamic"].is-edit-mode #toolbar-navigation-buttons {
+  display: flex !important;
+}
+
+body[data-ui-mode="standard"] #toolbar-navigation-buttons .navbar-action-button,
+body[data-ui-mode="islamic"] #toolbar-navigation-buttons .navbar-action-button {
+  width: 28px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 6px !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  opacity: 0.85 !important;
+  transition: background-color 0.15s, opacity 0.15s !important;
+}
+
+body[data-ui-mode="standard"] #toolbar-navigation-buttons .navbar-action-button:hover,
+body[data-ui-mode="islamic"] #toolbar-navigation-buttons .navbar-action-button:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+  opacity: 1 !important;
+}
+
+body.dark-theme[data-ui-mode="standard"] #toolbar-navigation-buttons .navbar-action-button:hover,
+body.dark-theme[data-ui-mode="islamic"] #toolbar-navigation-buttons .navbar-action-button:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body[data-ui-mode="standard"] #toolbar-navigation-buttons .navbar-action-button:disabled,
+body[data-ui-mode="islamic"] #toolbar-navigation-buttons .navbar-action-button:disabled {
+  opacity: 0.25 !important;
+  cursor: default !important;
+  background-color: transparent !important;
+}
+
+/* Dedicated URL Bar Box */
+body[data-ui-mode="standard"] .url-bar-box,
+body[data-ui-mode="islamic"] .url-bar-box {
+  flex: 1 !important;
+  height: 32px !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  border-radius: 8px !important;
+  margin: 0 4px !important;
+  min-width: 140px !important;
+  cursor: text !important;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s !important;
+  box-sizing: border-box !important;
+}
+
+/* Standard Mode Theme Styling */
+body[data-ui-mode="standard"] .url-bar-box {
+  background-color: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+body.dark-theme[data-ui-mode="standard"] .url-bar-box {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+body[data-ui-mode="standard"] .url-bar-box:hover,
+body[data-ui-mode="standard"] .url-bar-box:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+}
+
+/* URL Bar Display State (when not editing) */
+.url-bar-display {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 10px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.url-security-icon {
+  font-size: 13px;
+  margin-right: 8px;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.url-security-icon.secure {
+  color: #10b981;
+  opacity: 0.95;
+}
+
+.url-security-icon.insecure {
+  color: #ef4444;
+  opacity: 0.95;
+}
+
+.url-security-icon.internal {
+  color: #3b82f6;
+  opacity: 0.95;
+}
+
+.url-bar-text {
+  font-size: 13px;
+  line-height: 32px;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.url-bar-text[data-placeholder]::before {
+  content: attr(data-placeholder);
+  opacity: 0.5;
+}
+
+/* Ensure hidden tab editor is ALWAYS hidden regardless of selector specificity */
+#tab-editor[hidden],
+.url-bar-box #tab-editor[hidden] {
+  display: none !important;
+}
+
+/* Display states for URL bar in two-tier layout:
+   1. Normal browsing (not edit mode): url-bar-display is visible, tab-editor is strictly hidden
+   2. Edit mode: url-bar-display is strictly hidden, tab-editor is visible */
+body:not(.is-edit-mode) .url-bar-box #url-bar-display {
+  display: flex !important;
+}
+
+body:not(.is-edit-mode) .url-bar-box #tab-editor {
+  display: none !important;
+}
+
+body.is-edit-mode .url-bar-box #url-bar-display {
+  display: none !important;
+}
+
+body.is-edit-mode .url-bar-box #tab-editor:not([hidden]) {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  border-radius: 8px !important;
+  z-index: 5 !important;
+  box-sizing: border-box !important;
+}
+
+.url-bar-box #tab-editor-input {
+  font-family: inherit !important;
+  font-size: 13px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 4px !important;
+  color: inherit !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  -webkit-app-region: no-drag !important;
+}
+
+.url-bar-box #tab-editor .tab-editor-button {
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  margin: 0 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  opacity: 0.75 !important;
+  font-size: 13px !important;
+  color: inherit !important;
+  -webkit-app-region: no-drag !important;
+}
+
+.url-bar-box #tab-editor .tab-editor-button:hover {
+  opacity: 1 !important;
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.dark-theme .url-bar-box #tab-editor .tab-editor-button:hover,
+body[data-ui-mode="islamic"] .url-bar-box #tab-editor .tab-editor-button:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Keep tabs fully visible when editing URL in two-tier mode */
+body[data-ui-mode="standard"].is-edit-mode .tab-item,
+body[data-ui-mode="islamic"].is-edit-mode .tab-item {
+  opacity: 1 !important;
+}
+
+/* Flatten bottom corners of url-bar-box when search dropdown is open */
+body[data-ui-mode="standard"].is-edit-mode .url-bar-box,
+body[data-ui-mode="islamic"].is-edit-mode .url-bar-box {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+/* Right side actions in Tier 2 */
+body[data-ui-mode="standard"] .nav-right-actions,
+body[data-ui-mode="islamic"] .nav-right-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  margin-right: 2px !important;
+}
+
+body[data-ui-mode="standard"] .nav-right-actions .navbar-action-button,
+body[data-ui-mode="islamic"] .nav-right-actions .navbar-action-button {
+  width: 28px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 6px !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  opacity: 0.85 !important;
+  transition: background-color 0.15s, opacity 0.15s !important;
+}
+
+body[data-ui-mode="standard"] .nav-right-actions .navbar-action-button:hover,
+body[data-ui-mode="islamic"] .nav-right-actions .navbar-action-button:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+  opacity: 1 !important;
+}
+
+body.dark-theme[data-ui-mode="standard"] .nav-right-actions .navbar-action-button:hover,
+body.dark-theme[data-ui-mode="islamic"] .nav-right-actions .navbar-action-button:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Searchbar floating dropdown docked beneath Tier 2 */
+body[data-ui-mode="standard"] #searchbar,
+body[data-ui-mode="islamic"] #searchbar {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-radius: 0 0 10px 10px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25) !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  border-top: none !important;
+  box-sizing: border-box !important;
+}
+
+body[data-ui-mode="standard"] #searchbar .searchbar-item,
+body[data-ui-mode="islamic"] #searchbar .searchbar-item {
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  box-sizing: border-box !important;
+}
+
+body.dark-theme[data-ui-mode="standard"] #searchbar {
+  background: rgb(33, 37, 43) !important;
+  color: lightgrey !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ==========================================================================
+   Single-Tier Layout: Minimalist Mode (Original Min behavior)
+   ========================================================================== */
+
+body[data-ui-mode="minimalist"] #navbar {
+  display: flex !important;
+  flex-direction: row !important;
+  height: calc(36px + var(--control-space-top)) !important;
+  align-items: center !important;
+  padding-right: var(--control-space-right) !important;
+}
+
+body[data-ui-mode="minimalist"] .tab-strip-tier,
+body[data-ui-mode="minimalist"] .nav-action-bar,
+body[data-ui-mode="minimalist"] .navbar-right-actions,
+body[data-ui-mode="minimalist"] .nav-right-actions {
+  display: contents !important;
+}
+
+body[data-ui-mode="minimalist"] #menu-button {
+  order: -999 !important;
+  margin-right: 2px !important;
+}
+
+body[data-ui-mode="minimalist"] #url-bar-box,
+body[data-ui-mode="minimalist"] #reload-button,
+body[data-ui-mode="minimalist"] #home-button {
+  display: none !important;
+}
+
+body[data-ui-mode="minimalist"] #searchbar {
+  top: calc(var(--control-space-top) + 36px) !important;
+}
