@@ -164,6 +164,31 @@ function removeTrackingParams (url) {
 function handleRequest (details, callback) {
   /* eslint-disable standard/no-callback-literal */
 
+  // Amni Blocker Content & Distraction Filtering
+  if (typeof amniBlocker !== 'undefined' && (details.url.startsWith('http://') || details.url.startsWith('https://'))) {
+    const amniDecision = amniBlocker.evaluate(details.url)
+    if (amniDecision.blocked) {
+      amniBlocker.incrementBlockedCount()
+
+      if (details.resourceType === 'mainFrame') {
+        const blockedPageUrl = `min://app/pages/blocked/index.html?url=${encodeURIComponent(details.url)}&reason=${encodeURIComponent(amniDecision.reason || 'content-policy')}&group=${encodeURIComponent(amniDecision.groupName || 'Protected Content')}`
+        callback({
+          cancel: false,
+          requestHeaders: details.requestHeaders,
+          redirectURL: blockedPageUrl
+        })
+        return
+      } else {
+        // Drop sub-requests (frames, images, scripts, ads) from blocked targets immediately
+        callback({
+          cancel: true,
+          requestHeaders: details.requestHeaders
+        })
+        return
+      }
+    }
+  }
+
   // webContentsId may not exist if this request is a mainFrame or subframe
   let domain
   if (details.webContentsId) {

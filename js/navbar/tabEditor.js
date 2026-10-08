@@ -142,6 +142,15 @@ const tabEditor = {
         }
       })
     }
+
+    var navActionBar = document.getElementById('toolbar-navigation-buttons')
+    if (navActionBar) {
+      navActionBar.addEventListener('click', function (e) {
+        if (!e.target.closest('#url-bar-box') && !e.target.closest('#searchbar')) {
+          tabEditor.hide()
+        }
+      })
+    }
   }
 }
 

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="ext/icons/iconfont.css" />
   </head>
 
-  <body>
+  <body data-ui-mode="standard">
     <div class="window-drag-area"></div>
 
     <div class="windows-caption-buttons">
@@ -162,8 +162,9 @@
             aria-label="Reload"
             tabindex="-1"
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M13.65 2.35A7.958 7.958 0 0 0 8 0a8 8 0 1 0 8 8h-2a6 6 0 1 1-1.76-4.24l-2.24 2.24H16V0l-2.35 2.35z"/>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
             </svg>
           </button>
           <button
@@ -183,6 +184,19 @@
         </div>
 
         <div class="nav-right-actions">
+          <button
+            id="amni-shield-button"
+            class="navbar-action-button amni-shield-button"
+            title="Amni Blocker - Content Protection"
+            aria-label="Amni Blocker"
+            tabindex="-1"
+          >
+            <svg class="shield-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span class="shield-badge-dot"></span>
+          </button>
           <button
             id="menu-button"
             class="navbar-action-button i carbon:overflow-menu-vertical"
@@ -256,11 +270,12 @@
         class="simulated-navbar windowDragHandle"
         id="task-overlay-navbar"
       >
-      <div class="task-search-input-container">
-        <i class="i carbon:search"></i>
-        <input type="search" id="task-search-input"/>
+        <div class="task-search-input-container">
+          <i class="i carbon:search"></i>
+          <input type="search" id="task-search-input"/>
+        </div>
+        <button id="task-overlay-close-btn" class="navbar-action-button i carbon:close" title="Close" aria-label="Close" tabindex="-1"></button>
       </div>
-    </div>
       <div id="task-area"></div>
       <button id="add-task" title="New task" aria-label="New task">
         <i class="i carbon:new-tab"></i>

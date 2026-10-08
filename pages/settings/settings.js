@@ -717,3 +717,83 @@ function createBang (bang, snippet, redirect) {
 
   return li
 }
+
+/* Amni Blocker Settings Management */
+var checkboxAmniAdult = document.getElementById('checkbox-amni-adult')
+var checkboxAmniHarmful = document.getElementById('checkbox-amni-harmful')
+var amniBlockedRequestsCount = document.getElementById('amni-blocked-requests-count')
+var amniCustomBlocklistInput = document.getElementById('amni-custom-blocklist-input')
+var amniCustomAllowlistInput = document.getElementById('amni-custom-allowlist-input')
+var amniProtectionStatusTag = document.getElementById('amni-protection-status-tag')
+
+function updateAmniProtectionStatusTag () {
+  if (!amniProtectionStatusTag) return
+  var adult = checkboxAmniAdult ? checkboxAmniAdult.checked : true
+  var harmful = checkboxAmniHarmful ? checkboxAmniHarmful.checked : true
+  if (adult || harmful) {
+    amniProtectionStatusTag.textContent = '[PROTECTION ACTIVE]'
+    amniProtectionStatusTag.classList.remove('inactive')
+  } else {
+    amniProtectionStatusTag.textContent = '[PROTECTION PAUSED]'
+    amniProtectionStatusTag.classList.add('inactive')
+  }
+}
+
+if (checkboxAmniAdult) {
+  settings.get('amniAdultContentEnabled', function (val) {
+    checkboxAmniAdult.checked = val !== false
+    updateAmniProtectionStatusTag()
+  })
+  checkboxAmniAdult.addEventListener('change', function () {
+    settings.set('amniAdultContentEnabled', this.checked)
+    updateAmniProtectionStatusTag()
+  })
+}
+
+if (checkboxAmniHarmful) {
+  settings.get('amniHarmfulContentEnabled', function (val) {
+    checkboxAmniHarmful.checked = val !== false
+    updateAmniProtectionStatusTag()
+  })
+  checkboxAmniHarmful.addEventListener('change', function () {
+    settings.set('amniHarmfulContentEnabled', this.checked)
+    updateAmniProtectionStatusTag()
+  })
+}
+
+if (amniBlockedRequestsCount) {
+  settings.listen('amniBlockedCount', function (val) {
+    var count = val || 0
+    amniBlockedRequestsCount.textContent = new Intl.NumberFormat().format(count)
+  })
+  settings.get('amniBlockedCount', function (val) {
+    var count = val || 0
+    amniBlockedRequestsCount.textContent = new Intl.NumberFormat().format(count)
+  })
+}
+
+if (amniCustomBlocklistInput) {
+  settings.get('amniCustomBlockedDomains', function (list) {
+    if (Array.isArray(list)) {
+      amniCustomBlocklistInput.value = list.join(', ')
+    }
+  })
+  amniCustomBlocklistInput.addEventListener('change', function () {
+    var raw = this.value || ''
+    var domains = raw.split(/[\n,]+/).map(d => d.trim().toLowerCase()).filter(Boolean)
+    settings.set('amniCustomBlockedDomains', domains)
+  })
+}
+
+if (amniCustomAllowlistInput) {
+  settings.get('amniCustomAllowedDomains', function (list) {
+    if (Array.isArray(list)) {
+      amniCustomAllowlistInput.value = list.join(', ')
+    }
+  })
+  amniCustomAllowlistInput.addEventListener('change', function () {
+    var raw = this.value || ''
+    var domains = raw.split(/[\n,]+/).map(d => d.trim().toLowerCase()).filter(Boolean)
+    settings.set('amniCustomAllowedDomains', domains)
+  })
+}

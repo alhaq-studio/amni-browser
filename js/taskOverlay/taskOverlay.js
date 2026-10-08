@@ -417,6 +417,14 @@ var taskOverlay = {
       taskOverlay.hide()
     })
 
+    var closeBtn = document.getElementById('task-overlay-close-btn')
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation()
+        taskOverlay.hide()
+      })
+    }
+
     tasks.on('state-sync-change', function () {
       if (taskOverlay.isShown) {
         taskOverlay.render()

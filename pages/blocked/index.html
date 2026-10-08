@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amni Blocker - Guard Your Gaze</title>
+    <link rel="stylesheet" href="../pagebase.css" />
+    <link rel="stylesheet" href="blocked.css" />
+  </head>
+  <body>
+    <div id="blocked-container" role="main" aria-label="Amni Blocker Protection Notice">
+      <div class="shield-card">
+        <!-- Calming Breathing Animation Circle -->
+        <div class="breathe-circle" aria-hidden="true">
+          <div class="breathe-ring"></div>
+          <div class="breathe-cues">
+            <span class="cue-inhale">Inhale</span>
+            <span class="cue-exhale">Exhale</span>
+          </div>
+        </div>
+
+        <!-- Shield Emblem SVG -->
+        <div class="shield-icon-wrapper" aria-hidden="true">
+          <svg class="shield-svg" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3L5 7v9c0 7.5 4.7 12.3 11 13 6.3-.7 11-5.5 11-13V7L16 3z"></path>
+            <path d="M12 16l3 3 5-5"></path>
+          </svg>
+        </div>
+
+        <div class="status-badge" id="block-badge">[CONTENT RESTRICTED]</div>
+
+        <h1 class="guard-title">Take a breath. Guard your gaze.</h1>
+        <p class="guard-description">
+          This destination was held to protect your environment, maintain clarity, and keep you focused on what truly matters.
+        </p>
+
+        <div class="target-domain-box">
+          <span class="domain-label">Destination:</span>
+          <span class="domain-value" id="blocked-domain">restricted-site</span>
+        </div>
+
+        <div class="action-buttons">
+          <button class="primary-button" id="btn-return" aria-label="Return to safe page">
+            Return to Safety
+          </button>
+          <button class="secondary-button" id="btn-newtab" aria-label="Open clean new tab">
+            Open Clean Tab
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../../js/util/settings/settingsContent.js"></script>
+    <script src="blocked.js"></script>
+  </body>
+</html>

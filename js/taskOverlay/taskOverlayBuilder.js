@@ -25,7 +25,7 @@ function getTaskRelativeDate (task) {
 }
 
 function toggleCollapsed (taskContainer, task) {
-  tasks.update(task.id, {collapsed: !tasks.isCollapsed(task.id)})
+  tasks.update(task.id, { collapsed: !tasks.isCollapsed(task.id) })
   taskContainer.classList.toggle('collapsed')
 
   var collapseButton = taskContainer.querySelector('.task-collapse-button')
@@ -76,7 +76,7 @@ var TaskOverlayBuilder = {
             this.blur()
           }
 
-          tasks.update(task.id, {name: this.value})
+          tasks.update(task.id, { name: this.value })
         })
 
         input.addEventListener('focusin', function (e) {
@@ -146,6 +146,12 @@ var TaskOverlayBuilder = {
         var infoContainer = document.createElement('div')
         infoContainer.className = 'task-info-container'
 
+        var tabCount = task.tabs ? task.tabs.count() : 0
+        var tabCountEl = document.createElement('span')
+        tabCountEl.className = 'task-tab-count'
+        tabCountEl.textContent = tabCount + (tabCount === 1 ? ' tab' : ' tabs')
+        infoContainer.appendChild(tabCountEl)
+
         var date = getTaskRelativeDate(task)
 
         if (date) {
@@ -157,7 +163,8 @@ var TaskOverlayBuilder = {
 
         var lastTabEl = document.createElement('span')
         lastTabEl.className = 'task-last-tab-title'
-        var lastTabTitle = task.tabs.get().sort((a, b) => b.lastActivity - a.lastActivity)[0].title
+        var sortedTabs = task.tabs ? task.tabs.get().sort((a, b) => b.lastActivity - a.lastActivity) : []
+        var lastTabTitle = (sortedTabs.length > 0 && sortedTabs[0].title) ? sortedTabs[0].title : ''
 
         if (lastTabTitle) {
           lastTabTitle = searchbarUtils.getRealTitle(lastTabTitle)
@@ -171,12 +178,14 @@ var TaskOverlayBuilder = {
         var favicons = []
         var faviconURLs = []
 
-        task.tabs.get().sort((a, b) => b.lastActivity - a.lastActivity).forEach(function (tab) {
-          if (tab.favicon) {
-            favicons.push(tab.favicon)
-            faviconURLs.push(tab.favicon.url)
-          }
-        })
+        if (task.tabs) {
+          task.tabs.get().sort((a, b) => b.lastActivity - a.lastActivity).forEach(function (tab) {
+            if (tab.favicon) {
+              favicons.push(tab.favicon)
+              faviconURLs.push(tab.favicon.url)
+            }
+          })
+        }
 
         if (favicons.length > 0) {
           var faviconsEl = document.createElement('span')
@@ -251,6 +260,8 @@ var TaskOverlayBuilder = {
           if (tab.favicon.luminance && tab.favicon.luminance < faviconMinimumLuminance) {
             data.classList.push('has-dark-favicon')
           }
+        } else {
+          data.icon = 'carbon:globe'
         }
 
         var source = urlParser.getSourceURL(tab.url)

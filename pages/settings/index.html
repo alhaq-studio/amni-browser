@@ -19,9 +19,13 @@
             <i class="i carbon:color-palette"></i>
             <span>Appearance &amp; Layout</span>
           </a>
+          <a href="#amni-blocker-settings-container" class="quick-nav-pill">
+            <i class="i carbon:security"></i>
+            <span>Amni Blocker</span>
+          </a>
           <a href="#privacy-settings-container" class="quick-nav-pill">
             <i class="i carbon:shield-check"></i>
-            <span>Privacy &amp; Blocking</span>
+            <span>Privacy &amp; Trackers</span>
           </a>
           <a href="#additional-settings-container" class="quick-nav-pill">
             <i class="i carbon:settings"></i>
@@ -169,6 +173,65 @@
       <div class="setting-section">
         <label for="setting-language-picker" data-string="settingsLanguageSelection"></label>
         <select id="setting-language-picker"></select>
+      </div>
+    </div>
+
+    <!-- Amni Blocker & Content Protection Settings Container -->
+    <div class="settings-container" id="amni-blocker-settings-container">
+      <div class="settings-section-header">
+        <div class="header-with-badge">
+          <h3>Amni Blocker (AmniShield Content Engine)</h3>
+          <span class="protection-status-tag" id="amni-protection-status-tag">[PROTECTION ACTIVE]</span>
+        </div>
+      </div>
+
+      <div class="settings-info-subheading" id="amni-blocking-statistics">
+        <i class="i carbon:security"></i>
+        <span>Ethical Protection Counter: <strong id="amni-blocked-requests-count">0</strong> distractions &amp; threats guarded</span>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amni-adult" />
+        <label for="checkbox-amni-adult">Adult &amp; Explicit Content Shield (Recommended)</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Blocks adult tube networks, explicit domains, and prohibited keywords across URLs and search queries with immediate redirection to the calming guard page.
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amni-harmful" />
+        <label for="checkbox-amni-harmful">Harmful Content &amp; Distraction Filter</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Filters gambling, sports betting, alcohol/liquor, usury (riba), and horoscope/occult content across all web pages.
+        </div>
+      </div>
+
+      <div class="setting-section" id="amni-custom-blocklist-section">
+        <label for="amni-custom-blocklist-input">Custom Blocked Domains</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Permanently restrict additional distraction or unproductive domains (comma-separated or line-separated).
+        </div>
+        <textarea
+          spellcheck="false"
+          id="amni-custom-blocklist-input"
+          placeholder="example.com, distraction-site.net"
+          style="width: 100%; max-width: 500px; margin-top: 0.5em;"
+          rows="2"
+        ></textarea>
+      </div>
+
+      <div class="setting-section" id="amni-custom-allowlist-section">
+        <label for="amni-custom-allowlist-input">Trusted Domain Exceptions (Allowlist)</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Domains listed here will bypass Amni Blocker filtering rules.
+        </div>
+        <textarea
+          spellcheck="false"
+          id="amni-custom-allowlist-input"
+          placeholder="work-tools.org, safe-reference.edu"
+          style="width: 100%; max-width: 500px; margin-top: 0.5em;"
+          rows="2"
+        ></textarea>
       </div>
     </div>
 
