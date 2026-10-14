@@ -565,3 +565,160 @@ html {
   background: rgba(0, 0, 0, 0.3);
 }
 
+/* Extensions Management Section */
+#extensions-settings-container .setting-section {
+  font-size: 13px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  color: #ffffff;
+  background-color: #2b74da;
+  border: 1px solid #1f64c4;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+  user-select: none;
+  line-height: 1.4;
+}
+
+.action-button:hover {
+  background-color: #2363bd;
+  border-color: #1952a3;
+}
+
+.action-button:active {
+  transform: scale(0.98);
+}
+
+.action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.action-button.secondary {
+  color: inherit;
+  background-color: rgba(128, 128, 128, 0.12);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.action-button.secondary:hover {
+  background-color: rgba(128, 128, 128, 0.2);
+  border-color: rgba(128, 128, 128, 0.35);
+}
+
+.dark-mode .action-button {
+  background-color: #3b82f6;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.dark-mode .action-button:hover {
+  background-color: #2563eb;
+}
+
+.dark-mode .action-button.secondary {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #e5e7eb;
+}
+
+.dark-mode .action-button.secondary:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.extension-load-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.extension-path-input {
+  flex: 1;
+  min-width: 280px;
+  max-width: 520px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  background: rgba(255, 255, 255, 0.9);
+  color: inherit;
+  box-sizing: border-box;
+}
+
+.dark-mode .extension-path-input {
+  background: rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e5e7eb;
+}
+
+.extensions-feedback-banner {
+  display: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.extensions-feedback-banner.success {
+  display: block;
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.dark-mode .extensions-feedback-banner.success {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.extensions-feedback-banner.error {
+  display: block;
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.dark-mode .extensions-feedback-banner.error {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.extension-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 8px;
+  background-color: rgba(128, 128, 128, 0.05);
+  transition: border-color 0.15s ease;
+}
+
+.extension-card:hover {
+  border-color: rgba(128, 128, 128, 0.35);
+}
+
+.dark-mode .extension-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.dark-mode .extension-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+

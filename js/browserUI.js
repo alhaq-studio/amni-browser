@@ -263,6 +263,18 @@ webviews.bindIPC('close-window', function (tabId, args) {
   closeTab(tabId)
 })
 
+ipc.on('select-tab', function (e, data) {
+  if (data && data.id) {
+    switchToTab(data.id)
+  }
+})
+
+ipc.on('close-tab', function (e, data) {
+  if (data && data.id) {
+    closeTab(data.id)
+  }
+})
+
 ipc.on('set-file-view', function (e, data) {
   tabs.get().forEach(function (tab) {
     if (tab.url === data.url) {

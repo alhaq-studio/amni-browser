@@ -61,4 +61,69 @@ window.addEventListener('message', function (e) {
   if (e.data?.message === 'downloadFile') {
     ipc.send('downloadFile', e.data.url)
   }
+
+  // Extension Management API bridge for internal pages (min://settings)
+  if (e.data?.message === 'extension-get-all-installed') {
+    ipc.invoke('extension-get-all-installed').then(function (res) {
+      window.postMessage({ message: 'extension-get-all-installed-response', extensions: res, requestId: e.data.requestId }, window.location.toString())
+    }).catch(function (err) {
+      window.postMessage({ message: 'extension-get-all-installed-response', error: err.message, requestId: e.data.requestId }, window.location.toString())
+    })
+  }
+
+  if (e.data?.message === 'extension-load-unpacked-dialog') {
+    ipc.invoke('extension-load-unpacked-dialog').then(function (res) {
+      window.postMessage({ message: 'extension-load-unpacked-dialog-response', result: res, requestId: e.data.requestId }, window.location.toString())
+    }).catch(function (err) {
+      window.postMessage({ message: 'extension-load-unpacked-dialog-response', error: err.message, requestId: e.data.requestId }, window.location.toString())
+    })
+  }
+
+  if (e.data?.message === 'extension-load-unpacked-path') {
+    ipc.invoke('extension-load-unpacked-path', e.data.path).then(function (res) {
+      window.postMessage({ message: 'extension-load-unpacked-path-response', result: res, requestId: e.data.requestId }, window.location.toString())
+    }).catch(function (err) {
+      window.postMessage({ message: 'extension-load-unpacked-path-response', error: err.message, requestId: e.data.requestId }, window.location.toString())
+    })
+  }
+
+  if (e.data?.message === 'extension-unload') {
+    ipc.invoke('extension-unload', e.data.extId).then(function (res) {
+      window.postMessage({ message: 'extension-unload-response', result: res, requestId: e.data.requestId }, window.location.toString())
+    }).catch(function (err) {
+      window.postMessage({ message: 'extension-unload-response', error: err.message, requestId: e.data.requestId }, window.location.toString())
+    })
+  }
+
+  if (e.data?.message === 'extension-open-options') {
+    ipc.invoke('extension-open-options', e.data.extId).then(function (res) {
+      window.postMessage({ message: 'extension-open-options-response', result: res, requestId: e.data.requestId }, window.location.toString())
+    }).catch(function (err) {
+      window.postMessage({ message: 'extension-open-options-response', error: err.message, requestId: e.data.requestId }, window.location.toString())
+    })
+  }
 })
+
+// Safe contextBridge bridge for min:// pages
+try {
+  var _electron = electron || require('electron')
+  if (_electron && _electron.contextBridge && typeof window !== 'undefined' && window.location && window.location.protocol === 'min:') {
+    _electron.contextBridge.exposeInMainWorld('amniExtensionsBridge', {
+      getAll: function () {
+        return ipc.invoke('extension-get-all-installed')
+      },
+      loadUnpackedDialog: function () {
+        return ipc.invoke('extension-load-unpacked-dialog')
+      },
+      loadUnpackedPath: function (dirPath) {
+        return ipc.invoke('extension-load-unpacked-path', dirPath)
+      },
+      unload: function (extId) {
+        return ipc.invoke('extension-unload', extId)
+      },
+      openOptions: function (extId) {
+        return ipc.invoke('extension-open-options', extId)
+      }
+    })
+  }
+} catch (e) {}

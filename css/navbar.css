@@ -1,0 +1,77 @@
+/* Navbar Extensions Toolbar & Action Styling */
+/* Zero-Emoji Policy strictly enforced. All tags use clean text formatting. */
+
+.extension-action-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.extension-action-button {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  flex-shrink: 0;
+  opacity: 0.9;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.extension-action-button:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+  opacity: 1;
+}
+
+body.dark-theme .extension-action-button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+body[data-ui-mode="islamic"] .extension-action-button:hover {
+  background-color: rgba(212, 175, 55, 0.12);
+}
+
+.extension-action-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.extension-action-fallback-icon {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  stroke: currentColor;
+}
+
+.extension-action-badge {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 2px;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.extension-action-badge.hidden {
+  display: none !important;
+}

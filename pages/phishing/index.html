@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title data-string="phishingErrorTitle"></title>
+    <title data-string="phishingErrorTitle">Deceptive Site Warning</title>
     <link rel="stylesheet" href="../pagebase.css" />
     <link rel="stylesheet" href="phishingError.css" />
     <!-- hack to turn the browser tabs red -->
@@ -12,19 +13,27 @@
 
   <body>
     <div id="page-wrapper">
-      <h1 data-string="phishingErrorTitle"></h1>
-      <h2 data-string="phishingErrorMessage"></h2>
+      <h1 data-string="phishingErrorTitle">Deceptive Site Warning</h1>
+      <h2 data-string="phishingErrorMessage">This site has been flagged as dangerous or deceptive.</h2>
 
       <button
         class="secondary-button"
         id="ignore-button"
         data-string="phishingErrorVisitAnyway"
-      ></button>
+        title="Visit anyway"
+        aria-label="Visit anyway"
+      >
+        Visit anyway
+      </button>
       <button
         class="primary-button"
         id="continue-button"
         data-string="phishingErrorLeave"
-      ></button>
+        title="Leave page"
+        aria-label="Leave page"
+      >
+        Leave page
+      </button>
 
       <script src="../../js/util/settings/settingsContent.js"></script>
       <script src="../../dist/localization.build.js"></script>

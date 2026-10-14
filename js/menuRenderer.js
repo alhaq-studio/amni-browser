@@ -75,11 +75,13 @@ module.exports = {
       }
 
       var newTab = tabs.add({
-        url: data.url || ''
+        id: data && data.tabId ? String(data.tabId) : undefined,
+        url: (data && data.url) || ''
       })
 
       browserUI.addTab(newTab, {
-        enterEditMode: !data.url // only enter edit mode if the new tab is empty
+        enterEditMode: !data.url, // only enter edit mode if the new tab is empty
+        openInBackground: Boolean(data && data.openInBackground)
       })
     })
 

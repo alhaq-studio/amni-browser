@@ -8,6 +8,16 @@ protocol.registerSchemesAsPrivileged([
       secure: true,
       supportFetchAPI: true,
     }
+  },
+  {
+    scheme: 'crx',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true
+    }
   }
 ])
 
@@ -23,11 +33,18 @@ function registerBundleProtocol (ses) {
     const knownInternalPages = ['welcome', 'settings', 'blocked', 'newtab', 'error', 'prompt', 'phishing']
     if (host !== 'app') {
       if (knownInternalPages.includes(host)) {
-        const subPath = pathname && pathname !== '/' ? pathname : 'index.html'
-        pathname = 'pages/' + host + '/' + (subPath.startsWith('/') ? subPath.slice(1) : subPath)
-        host = 'app'
+        if (/^(css|js|dist|ext|icons|reader|node_modules)\//.test(pathname)) {
+          host = 'app'
+        } else {
+          const subPath = pathname && pathname !== '/' ? pathname : 'index.html'
+          pathname = 'pages/' + host + '/' + (subPath.startsWith('/') ? subPath.slice(1) : subPath)
+          host = 'app'
+        }
       } else if (host === 'pages') {
         pathname = 'pages/' + (pathname.startsWith('/') ? pathname.slice(1) : pathname)
+        host = 'app'
+      } else if (['css', 'js', 'dist', 'ext', 'icons', 'reader', 'node_modules'].includes(host)) {
+        pathname = host + '/' + (pathname.startsWith('/') ? pathname.slice(1) : pathname)
         host = 'app'
       } else {
         return new Response('bad', {

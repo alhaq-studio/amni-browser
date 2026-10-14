@@ -834,120 +834,282 @@ if (strictnessInput) {
   })
 }
 
-/* AmniBlur & AmniHaze Visual Media Censoring Settings Management */
-var checkboxAmniBlurEnable = document.getElementById('checkbox-amniblur-enable')
-var amniblurStatusTag = document.getElementById('amniblur-status-tag')
-var amniblurImagesCount = document.getElementById('amniblur-images-count')
-var amniblurBlurAmountInput = document.getElementById('amniblur-blur-amount')
-var amniblurBlurAmountLabel = document.getElementById('amniblur-blur-amount-label')
-var checkboxAmniBlurReveal = document.getElementById('checkbox-amniblur-reveal')
-var checkboxAmniBlurBlurryStart = document.getElementById('checkbox-amniblur-blurry-start')
-var checkboxAmniBlurGray = document.getElementById('checkbox-amniblur-gray')
-var checkboxAmniBlurVideos = document.getElementById('checkbox-amniblur-videos')
-var amniblurWhitelistInput = document.getElementById('amniblur-whitelist-input')
+/* Browser Extensions Management Settings */
+var btnLoadUnpacked = document.getElementById('btn-load-unpacked-extension')
+var btnReloadExtensions = document.getElementById('btn-reload-extensions')
+var btnLoadPath = document.getElementById('btn-load-extension-path')
+var inputExtensionPath = document.getElementById('input-unpacked-extension-path')
+var extensionsCardsList = document.getElementById('extensions-cards-list')
+var extensionsEmptyMsg = document.getElementById('extensions-empty-msg')
+var extensionsStatusTag = document.getElementById('extensions-status-tag')
+var extensionsFeedbackBanner = document.getElementById('extensions-feedback-banner')
 
-function updateAmniBlurStatusTag () {
-  if (!amniblurStatusTag) return
-  var isEnabled = checkboxAmniBlurEnable ? checkboxAmniBlurEnable.checked : true
-  if (isEnabled) {
-    amniblurStatusTag.textContent = '[VISUAL SHIELD ACTIVE]'
-    amniblurStatusTag.classList.remove('inactive')
-  } else {
-    amniblurStatusTag.textContent = '[VISUAL SHIELD PAUSED]'
-    amniblurStatusTag.classList.add('inactive')
+var extensionAPI = {
+  invoke: function (message, payload) {
+    // 1. Direct contextBridge API
+    if (window.amniExtensionsBridge) {
+      try {
+        if (message === 'extension-get-all-installed') return window.amniExtensionsBridge.getAll()
+        if (message === 'extension-load-unpacked-dialog') return window.amniExtensionsBridge.loadUnpackedDialog()
+        if (message === 'extension-load-unpacked-path') return window.amniExtensionsBridge.loadUnpackedPath(payload ? payload.path : '')
+        if (message === 'extension-unload') return window.amniExtensionsBridge.unload(payload ? payload.extId : '')
+        if (message === 'extension-open-options') return window.amniExtensionsBridge.openOptions(payload ? payload.extId : '')
+      } catch (err) {
+        console.warn('[WARN] amniExtensionsBridge call failed, falling back:', err)
+      }
+    }
+
+    // 2. Direct ipcRenderer API if available
+    if (typeof ipc !== 'undefined' && ipc && typeof ipc.invoke === 'function') {
+      try {
+        if (message === 'extension-load-unpacked-path') return ipc.invoke(message, payload ? payload.path : '')
+        if (message === 'extension-unload' || message === 'extension-open-options') return ipc.invoke(message, payload ? payload.extId : '')
+        return ipc.invoke(message)
+      } catch (err) {
+        console.warn('[WARN] ipc.invoke failed, falling back to postMessage:', err)
+      }
+    }
+
+    // 3. PostMessage bridge (context-isolated WebContentsView fallback)
+    return new Promise(function (resolve) {
+      var requestId = 'req_' + Math.random().toString(36).substring(2)
+      var timer = null
+
+      function messageHandler (e) {
+        if (e.data && e.data.message === message + '-response' && e.data.requestId === requestId) {
+          clearTimeout(timer)
+          window.removeEventListener('message', messageHandler)
+          if (e.data.extensions) {
+            resolve(e.data.extensions)
+          } else if (e.data.result) {
+            resolve(e.data.result)
+          } else if (e.data.error) {
+            resolve({ success: false, error: e.data.error })
+          } else {
+            resolve({ success: true })
+          }
+        }
+      }
+
+      window.addEventListener('message', messageHandler)
+
+      timer = setTimeout(function () {
+        window.removeEventListener('message', messageHandler)
+        resolve({ success: false, error: 'Request timed out' })
+      }, 5000)
+
+      var postData = Object.assign({ message: message, requestId: requestId }, payload || {})
+      window.postMessage(postData, window.location.toString())
+    })
   }
 }
 
-function updateAmniBlurAmountLabel (amount) {
-  if (!amniblurBlurAmountLabel) return
-  var desc = 'Balanced'
-  if (amount <= 15) desc = 'Mild'
-  else if (amount >= 35) desc = 'Maximum Shield'
-  else if (amount >= 30) desc = 'Strong'
-  amniblurBlurAmountLabel.textContent = `${amount}px (${desc})`
+function showFeedback (text, type) {
+  if (!extensionsFeedbackBanner) return
+  extensionsFeedbackBanner.textContent = text
+  extensionsFeedbackBanner.className = 'extensions-feedback-banner ' + (type || 'success')
+  extensionsFeedbackBanner.style.display = 'block'
+
+  clearTimeout(showFeedback._timer)
+  showFeedback._timer = setTimeout(function () {
+    if (extensionsFeedbackBanner) {
+      extensionsFeedbackBanner.style.display = 'none'
+      extensionsFeedbackBanner.textContent = ''
+    }
+  }, 6000)
 }
 
-if (checkboxAmniBlurEnable) {
-  settings.listen('amniBlurEnabled', function (val) {
-    checkboxAmniBlurEnable.checked = val !== false
-    updateAmniBlurStatusTag()
-  })
-  checkboxAmniBlurEnable.addEventListener('change', function () {
-    settings.set('amniBlurEnabled', this.checked)
-    updateAmniBlurStatusTag()
+function renderExtensionsList (extensions) {
+  if (!extensionsCardsList) return
+  extensionsCardsList.innerHTML = ''
+
+  if (!extensions || extensions.length === 0) {
+    if (extensionsEmptyMsg) extensionsEmptyMsg.style.display = 'block'
+    if (extensionsStatusTag) {
+      extensionsStatusTag.textContent = '[0 EXTENSIONS]'
+      extensionsStatusTag.classList.add('inactive')
+    }
+    return
+  }
+
+  if (extensionsEmptyMsg) extensionsEmptyMsg.style.display = 'none'
+  if (extensionsStatusTag) {
+    extensionsStatusTag.textContent = `[${extensions.length} EXTENSION${extensions.length > 1 ? 'S' : ''} ACTIVE]`
+    extensionsStatusTag.classList.remove('inactive')
+  }
+
+  extensions.forEach(function (ext) {
+    var card = document.createElement('div')
+    card.className = 'extension-card'
+
+    var leftSection = document.createElement('div')
+    leftSection.style.cssText = 'display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;'
+
+    var iconImg = document.createElement('img')
+    iconImg.src = ext.icon || ''
+    iconImg.style.cssText = 'width: 36px; height: 36px; border-radius: 6px; object-fit: contain; flex-shrink: 0;'
+    iconImg.onerror = function () {
+      this.style.display = 'none'
+    }
+
+    var details = document.createElement('div')
+    details.style.cssText = 'flex: 1; min-width: 0;'
+
+    var titleRow = document.createElement('div')
+    titleRow.style.cssText = 'display: flex; align-items: center; gap: 8px;'
+
+    var nameSpan = document.createElement('strong')
+    nameSpan.textContent = ext.name || ext.title || ext.id
+    nameSpan.style.fontSize = '14px'
+
+    var versionSpan = document.createElement('span')
+    versionSpan.textContent = `v${ext.version || '1.0'}`
+    versionSpan.style.cssText = 'font-size: 11px; opacity: 0.7;'
+
+    titleRow.appendChild(nameSpan)
+    titleRow.appendChild(versionSpan)
+
+    var descDiv = document.createElement('div')
+    descDiv.textContent = ext.description || 'No description provided.'
+    descDiv.style.cssText = 'font-size: 12px; opacity: 0.8; margin-top: 3px; max-width: 580px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'
+
+    var idDiv = document.createElement('div')
+    idDiv.textContent = `ID: ${ext.id}`
+    idDiv.style.cssText = 'font-size: 11px; opacity: 0.55; margin-top: 2px; font-family: monospace;'
+
+    details.appendChild(titleRow)
+    details.appendChild(descDiv)
+    details.appendChild(idDiv)
+
+    if (ext.icon) {
+      leftSection.appendChild(iconImg)
+    }
+    leftSection.appendChild(details)
+
+    var rightSection = document.createElement('div')
+    rightSection.style.cssText = 'display: flex; align-items: center; gap: 8px; flex-shrink: 0;'
+
+    if (ext.hasOptions) {
+      var optionsBtn = document.createElement('button')
+      optionsBtn.className = 'action-button secondary'
+      optionsBtn.textContent = 'Options'
+      optionsBtn.style.cssText = 'padding: 6px 12px; font-size: 12px;'
+      optionsBtn.onclick = async function () {
+        await extensionAPI.invoke('extension-open-options', { extId: ext.id })
+      }
+      rightSection.appendChild(optionsBtn)
+    }
+
+    var removeBtn = document.createElement('button')
+    removeBtn.className = 'action-button secondary'
+    removeBtn.textContent = 'Remove'
+    removeBtn.style.cssText = 'padding: 6px 12px; font-size: 12px; color: #ef4444; border-color: rgba(239, 68, 68, 0.3);'
+    removeBtn.onclick = async function () {
+      if (confirm(`Are you sure you want to remove "${ext.name || ext.id}"?`)) {
+        var res = await extensionAPI.invoke('extension-unload', { extId: ext.id })
+        if (res && res.success !== false) {
+          showFeedback(`[SUCCESS] Removed extension "${ext.name || ext.id}"`, 'success')
+          loadExtensionsList()
+        } else {
+          showFeedback(`[ERROR] Failed to remove extension: ${res ? res.error : 'Unknown error'}`, 'error')
+        }
+      }
+    }
+    rightSection.appendChild(removeBtn)
+
+    card.appendChild(leftSection)
+    card.appendChild(rightSection)
+    extensionsCardsList.appendChild(card)
   })
 }
 
-if (amniblurImagesCount) {
-  settings.listen('amniBlurredImagesCount', function (val) {
-    var count = val || 0
-    amniblurImagesCount.textContent = new Intl.NumberFormat().format(count)
-  })
+async function loadExtensionsList () {
+  try {
+    var extensions = await extensionAPI.invoke('extension-get-all-installed')
+    if (Array.isArray(extensions)) {
+      renderExtensionsList(extensions)
+    }
+  } catch (err) {
+    console.warn('[WARN] Could not load installed extensions:', err)
+  }
 }
 
-if (amniblurBlurAmountInput) {
-  settings.listen('amniBlurAmount', function (val) {
-    var amount = (typeof val === 'number') ? val : 25
-    amniblurBlurAmountInput.value = amount
-    updateAmniBlurAmountLabel(amount)
-  })
-  amniblurBlurAmountInput.addEventListener('input', function () {
-    updateAmniBlurAmountLabel(parseInt(this.value, 10))
-  })
-  amniblurBlurAmountInput.addEventListener('change', function () {
-    var amount = parseInt(this.value, 10)
-    settings.set('amniBlurAmount', amount)
-  })
-}
+if (btnLoadUnpacked) {
+  btnLoadUnpacked.addEventListener('click', async function () {
+    btnLoadUnpacked.disabled = true
+    var originalText = btnLoadUnpacked.innerHTML
+    btnLoadUnpacked.innerHTML = '<span>Selecting folder...</span>'
 
-if (checkboxAmniBlurReveal) {
-  settings.listen('amniBlurAllowClickToReveal', function (val) {
-    checkboxAmniBlurReveal.checked = val !== false
-  })
-  checkboxAmniBlurReveal.addEventListener('change', function () {
-    settings.set('amniBlurAllowClickToReveal', this.checked)
-  })
-}
-
-if (checkboxAmniBlurBlurryStart) {
-  settings.listen('amniBlurryStartMode', function (val) {
-    checkboxAmniBlurBlurryStart.checked = val === true
-  })
-  checkboxAmniBlurBlurryStart.addEventListener('change', function () {
-    settings.set('amniBlurryStartMode', this.checked)
-  })
-}
-
-if (checkboxAmniBlurGray) {
-  settings.listen('amniBlurGray', function (val) {
-    checkboxAmniBlurGray.checked = val === true
-  })
-  checkboxAmniBlurGray.addEventListener('change', function () {
-    settings.set('amniBlurGray', this.checked)
-  })
-}
-
-if (checkboxAmniBlurVideos) {
-  settings.listen('amniBlurVideos', function (val) {
-    checkboxAmniBlurVideos.checked = val !== false
-  })
-  checkboxAmniBlurVideos.addEventListener('change', function () {
-    settings.set('amniBlurVideos', this.checked)
-  })
-}
-
-if (amniblurWhitelistInput) {
-  settings.listen('amniBlurWhitelist', function (list) {
-    if (Array.isArray(list)) {
-      amniblurWhitelistInput.value = list.join(', ')
+    try {
+      var res = await extensionAPI.invoke('extension-load-unpacked-dialog')
+      if (res && res.success) {
+        showFeedback(`[SUCCESS] Extension loaded: ${res.name || res.id}`, 'success')
+        loadExtensionsList()
+      } else if (res && res.error) {
+        showFeedback(`[ERROR] Failed to load extension: ${res.error}`, 'error')
+      }
+    } catch (err) {
+      showFeedback(`[ERROR] Dialog error: ${err.message}`, 'error')
+    } finally {
+      btnLoadUnpacked.disabled = false
+      btnLoadUnpacked.innerHTML = originalText
     }
   })
-  amniblurWhitelistInput.addEventListener('change', function () {
-    var raw = this.value || ''
-    var domains = Array.from(new Set(
-      raw.split(/[\n,]+/).map(normalizeDomain).filter(Boolean)
-    ))
-    settings.set('amniBlurWhitelist', domains)
+}
+
+if (btnLoadPath && inputExtensionPath) {
+  async function handleLoadPath () {
+    var dirPath = inputExtensionPath.value ? inputExtensionPath.value.trim() : ''
+    if (!dirPath) {
+      showFeedback('[ERROR] Please enter an unpacked extension directory path', 'error')
+      inputExtensionPath.focus()
+      return
+    }
+
+    btnLoadPath.disabled = true
+    var originalText = btnLoadPath.innerHTML
+    btnLoadPath.innerHTML = '<span>Loading...</span>'
+
+    try {
+      var res = await extensionAPI.invoke('extension-load-unpacked-path', { path: dirPath })
+      if (res && res.success) {
+        showFeedback(`[SUCCESS] Extension loaded: ${res.name || res.id}`, 'success')
+        inputExtensionPath.value = ''
+        loadExtensionsList()
+      } else if (res && res.error) {
+        showFeedback(`[ERROR] Failed to load extension: ${res.error}`, 'error')
+      }
+    } catch (err) {
+      showFeedback(`[ERROR] Error loading path: ${err.message}`, 'error')
+    } finally {
+      btnLoadPath.disabled = false
+      btnLoadPath.innerHTML = originalText
+    }
+  }
+
+  btnLoadPath.addEventListener('click', handleLoadPath)
+  inputExtensionPath.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      handleLoadPath()
+    }
   })
 }
+
+if (btnReloadExtensions) {
+  btnReloadExtensions.addEventListener('click', async function () {
+    btnReloadExtensions.disabled = true
+    var originalText = btnReloadExtensions.innerHTML
+    btnReloadExtensions.innerHTML = '<span>Refreshing...</span>'
+
+    await loadExtensionsList()
+    showFeedback('[INFO] Extensions refreshed', 'success')
+
+    setTimeout(function () {
+      btnReloadExtensions.disabled = false
+      btnReloadExtensions.innerHTML = originalText
+    }, 400)
+  })
+}
+
+loadExtensionsList()
 

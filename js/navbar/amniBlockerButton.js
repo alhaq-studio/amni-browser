@@ -32,8 +32,7 @@ const amniBlockerButton = {
 
     const adultEnabled = settings.get('amniAdultContentEnabled') !== false
     const harmfulEnabled = settings.get('amniHarmfulContentEnabled') !== false
-    const blurEnabled = settings.get('amniBlurEnabled') !== false
-    const isActive = adultEnabled || harmfulEnabled || blurEnabled
+    const isActive = adultEnabled || harmfulEnabled
 
     if (isActive) {
       amniBlockerButton.button.style.opacity = '1'
@@ -57,10 +56,8 @@ const amniBlockerButton = {
 
     const adultEnabled = settings.get('amniAdultContentEnabled') !== false
     const harmfulEnabled = settings.get('amniHarmfulContentEnabled') !== false
-    const blurEnabled = settings.get('amniBlurEnabled') !== false
-    const isActive = adultEnabled || harmfulEnabled || blurEnabled
+    const isActive = adultEnabled || harmfulEnabled
     const blockedCount = settings.get('amniBlockedCount') || 0
-    const blurredCount = settings.get('amniBlurredImagesCount') || 0
 
     let currentDomain = ''
     let targetBlockedUrl = ''
@@ -83,9 +80,6 @@ const amniBlockerButton = {
     const allowedDomains = settings.get('amniCustomAllowedDomains') || []
     const isAllowed = currentDomain && allowedDomains.includes(currentDomain)
 
-    const blurWhitelist = settings.get('amniBlurWhitelist') || []
-    const isBlurWhitelisted = currentDomain && blurWhitelist.includes(currentDomain)
-
     const menuTemplate = [
       [
         {
@@ -93,7 +87,7 @@ const amniBlockerButton = {
           enabled: false
         },
         {
-          label: `Threats Guarded: ${blockedCount} | Blurred Media: ${blurredCount}`,
+          label: `Threats Guarded: ${blockedCount}`,
           enabled: false
         }
       ],
@@ -113,15 +107,6 @@ const amniBlockerButton = {
           checked: harmfulEnabled,
           click: function () {
             settings.set('amniHarmfulContentEnabled', !harmfulEnabled)
-            amniBlockerButton.updateState()
-          }
-        },
-        {
-          type: 'checkbox',
-          label: 'Visual Media Censoring (AmniBlur)',
-          checked: blurEnabled,
-          click: function () {
-            settings.set('amniBlurEnabled', !blurEnabled)
             amniBlockerButton.updateState()
           }
         }
@@ -159,36 +144,13 @@ const amniBlockerButton = {
         })
       }
 
-      // Visual Blurring site action
-      if (isBlurWhitelisted) {
-        domainActions.push({
-          label: `Re-enable Visual Blurring on ${currentDomain}`,
-          click: function () {
-            const updated = blurWhitelist.filter(d => d !== currentDomain)
-            settings.set('amniBlurWhitelist', updated)
-            webviews.callAsync(selectedTabId, 'reload')
-          }
-        })
-      } else {
-        domainActions.push({
-          label: `Pause Visual Blurring on ${currentDomain}`,
-          click: function () {
-            if (!blurWhitelist.includes(currentDomain)) {
-              blurWhitelist.push(currentDomain)
-              settings.set('amniBlurWhitelist', blurWhitelist)
-              webviews.callAsync(selectedTabId, 'reload')
-            }
-          }
-        })
-      }
-
       menuTemplate.push(domainActions)
     }
 
     // Settings Navigation
     menuTemplate.push([
       {
-        label: 'Amni Shield & Visual Filter Settings...',
+        label: 'Amni Blocker Settings...',
         click: function () {
           const newTab = tabs.add({ url: 'min://settings' })
           browserUI.addTab(newTab, { enterEditMode: false })
@@ -217,9 +179,7 @@ const amniBlockerButton = {
     // Listen to settings changes to update status
     settings.listen('amniAdultContentEnabled', amniBlockerButton.updateState)
     settings.listen('amniHarmfulContentEnabled', amniBlockerButton.updateState)
-    settings.listen('amniBlurEnabled', amniBlockerButton.updateState)
     settings.listen('amniBlockedCount', amniBlockerButton.updateState)
-    settings.listen('amniBlurredImagesCount', amniBlockerButton.updateState)
 
     amniBlockerButton.updateState()
   }

@@ -281,12 +281,54 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
 
   viewMap[id] = view
 
+  if (view.webContents && typeof view.webContents.setMaxListeners === 'function') {
+    view.webContents.setMaxListeners(50)
+  }
+
+  if (typeof extensionManager !== 'undefined' && extensionManager.addTab) {
+    extensionManager.addTab(id, view.webContents)
+  }
+
+  view.webContents.on('did-navigate', function (event, url) {
+    if (typeof extensionManager !== 'undefined' && extensionManager.updateTabInfo) {
+      extensionManager.updateTabInfo(id, { url: url, status: 'complete' })
+    }
+  })
+
+  view.webContents.on('did-navigate-in-page', function (event, url, isMainFrame) {
+    if (isMainFrame !== false && typeof extensionManager !== 'undefined' && extensionManager.updateTabInfo) {
+      extensionManager.updateTabInfo(id, { url: url, status: 'complete' })
+    }
+  })
+
+  view.webContents.on('page-title-updated', function (event, title) {
+    if (typeof extensionManager !== 'undefined' && extensionManager.updateTabInfo) {
+      extensionManager.updateTabInfo(id, { title: title })
+    }
+  })
+
+  view.webContents.on('did-start-loading', function () {
+    if (typeof extensionManager !== 'undefined' && extensionManager.updateTabInfo) {
+      extensionManager.updateTabInfo(id, { status: 'loading' })
+    }
+  })
+
+  view.webContents.on('did-stop-loading', function () {
+    if (typeof extensionManager !== 'undefined' && extensionManager.updateTabInfo) {
+      extensionManager.updateTabInfo(id, { status: 'complete' })
+    }
+  })
+
   return view
 }
 
 function destroyView (id) {
   if (!viewMap[id]) {
     return
+  }
+
+  if (typeof extensionManager !== 'undefined' && extensionManager.removeTab) {
+    extensionManager.removeTab(id)
   }
 
   windows.getAll().forEach(function (window) {
@@ -321,6 +363,10 @@ function setView (id, senderContents) {
       win.getContentView().removeChildView(viewMap[id])
     }
     windows.getState(win).selectedView = id
+
+    if (typeof extensionManager !== 'undefined' && extensionManager.selectTab) {
+      extensionManager.selectTab(id)
+    }
   }
 }
 
@@ -510,22 +556,6 @@ ipc.on('saveViewCapture', function (e, data) {
     view.webContents.downloadURL(image.toDataURL())
   })
 })
-
-// AmniBlur live settings sync: broadcast updated configuration to all active views
-if (typeof settings !== 'undefined' && settings.listen) {
-  settings.listen(function (key) {
-    if (key && (key.startsWith('amniBlur') || key === 'amniBlurEnabled')) {
-      const config = typeof amniBlurManager !== 'undefined' ? amniBlurManager.getConfig('') : null
-      for (const id in viewMap) {
-        if (viewMap[id] && viewMap[id].webContents && !viewMap[id].webContents.isDestroyed()) {
-          try {
-            viewMap[id].webContents.send('amniblur-config-changed', config)
-          } catch (err) {}
-        }
-      }
-    }
-  })
-}
 
 global.getView = getView
 

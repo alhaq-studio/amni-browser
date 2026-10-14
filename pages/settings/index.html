@@ -23,6 +23,10 @@
             <i class="i carbon:security"></i>
             <span>Amni Blocker</span>
           </a>
+          <a href="#extensions-settings-container" class="quick-nav-pill">
+            <i class="i carbon:box"></i>
+            <span>Extensions</span>
+          </a>
           <a href="#privacy-settings-container" class="quick-nav-pill">
             <i class="i carbon:shield-check"></i>
             <span>Privacy &amp; Trackers</span>
@@ -251,88 +255,47 @@
       </div>
     </div>
 
-    <!-- AmniBlur & AmniHaze Visual Media Moderation Settings Container -->
-    <div class="settings-container" id="amniblur-settings-container">
-      <div class="settings-section-header">
-        <div class="header-with-badge">
-          <h3>AmniBlur &amp; AmniHaze (Visual Media Censoring)</h3>
-          <span class="protection-status-tag" id="amniblur-status-tag">[VISUAL SHIELD ACTIVE]</span>
-        </div>
-      </div>
-
-      <div class="settings-info-subheading" id="amniblur-statistics">
-        <i class="i carbon:view-off"></i>
-        <span>Visual Guard Counter: <strong id="amniblur-images-count">0</strong> media items censored on-device</span>
-      </div>
-
+    <!-- Browser Extensions Management Settings Container -->
+    <div class="settings-container" id="extensions-settings-container">
       <div class="setting-section">
-        <input type="checkbox" id="checkbox-amniblur-enable" />
-        <label for="checkbox-amniblur-enable">Enable On-Device Visual Media Censoring (Recommended)</label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Dynamically moderates and blurs adult, sensual, or provocative imagery and videos in real time before your eyes. Processing executes 100% locally on-device.
+        <div class="settings-heading-row">
+          <h3>Browser Extensions</h3>
+          <span class="protection-status-tag" id="extensions-status-tag">[EXTENSIONS ENGINE ACTIVE]</span>
         </div>
-      </div>
-
-      <div class="setting-section" id="amniblur-amount-section">
-        <label for="amniblur-blur-amount">Blur Intensity: <strong id="amniblur-blur-amount-label">25px (Balanced)</strong></label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Control how heavily sensitive images and video frames are blurred.
-        </div>
-        <input
-          type="range"
-          id="amniblur-blur-amount"
-          min="10"
-          max="40"
-          step="5"
-          value="25"
-          style="width: 100%; max-width: 300px; margin-top: 0.5em;"
-        />
-      </div>
-
-      <div class="setting-section">
-        <input type="checkbox" id="checkbox-amniblur-reveal" />
-        <label for="checkbox-amniblur-reveal">Allow Click-to-Reveal</label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Temporarily unblur a masked media item by clicking on it. Clicking again re-applies the gaze shield.
+        <div class="settings-info-subheading">
+          Manage installed Manifest V2 &amp; V3 extensions. Extensions run securely in isolated web content sessions.
         </div>
       </div>
 
       <div class="setting-section">
-        <input type="checkbox" id="checkbox-amniblur-blurry-start" />
-        <label for="checkbox-amniblur-blurry-start">Blurry-Start Mode (Prevent Flashes)</label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Temporarily masks newly loaded media elements while local on-device classification is completing to eliminate brief visual flashes.
+        <div class="extension-load-bar">
+          <button id="btn-load-unpacked-extension" class="action-button" title="Open folder picker to load an unpacked extension">
+            <i class="i carbon:folder-add"></i>
+            <span>Load Unpacked Extension...</span>
+          </button>
+          <button id="btn-reload-extensions" class="action-button secondary" title="Refresh loaded extensions list">
+            <i class="i carbon:renew"></i>
+            <span>Refresh</span>
+          </button>
         </div>
+        <div class="extension-load-bar" style="margin-top: 6px;">
+          <input
+            type="text"
+            id="input-unpacked-extension-path"
+            class="extension-path-input"
+            placeholder="Or enter unpacked directory path (e.g. D:\...)"
+            spellcheck="false"
+          />
+          <button id="btn-load-extension-path" class="action-button secondary" title="Load extension from specified directory path">
+            <span>Load Path</span>
+          </button>
+        </div>
+        <div id="extensions-feedback-banner" class="extensions-feedback-banner" role="status" aria-live="polite"></div>
       </div>
 
-      <div class="setting-section">
-        <input type="checkbox" id="checkbox-amniblur-gray" />
-        <label for="checkbox-amniblur-gray">Grayscale Masking</label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Desaturates all masked visual media to 100% monochrome grayscale for enhanced modesty.
-        </div>
-      </div>
-
-      <div class="setting-section">
-        <input type="checkbox" id="checkbox-amniblur-videos" />
-        <label for="checkbox-amniblur-videos">Video Frame Moderation</label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Applies smart blur shielding to HTML5 video posters and media players.
-        </div>
-      </div>
-
-      <div class="setting-section" id="amniblur-whitelist-section">
-        <label for="amniblur-whitelist-input">Visual Shield Whitelist (Exceptions)</label>
-        <div class="settings-info-subheading setting-secondary-label">
-          Domains where visual blurring is paused (comma-separated or line-separated).
-        </div>
-        <textarea
-          spellcheck="false"
-          id="amniblur-whitelist-input"
-          placeholder="trusted-family-photos.com, medical-reference.org"
-          style="width: 100%; max-width: 500px; margin-top: 0.5em;"
-          rows="2"
-        ></textarea>
+      <div class="setting-section" id="extensions-list-section">
+        <div class="setting-secondary-label" id="extensions-empty-msg" style="margin-bottom: 1em;">No external extensions loaded yet. Use "Load Unpacked Extension..." to load AmniHaze or other unpacked extensions.</div>
+        <div id="extensions-cards-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
       </div>
     </div>
 

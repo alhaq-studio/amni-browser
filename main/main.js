@@ -271,6 +271,9 @@ function createWindowWithBounds (bounds, customArgs) {
       ]
     }
   })
+  if (mainView.webContents && typeof mainView.webContents.setMaxListeners === 'function') {
+    mainView.webContents.setMaxListeners(50)
+  }
   mainView.webContents.loadURL(browserPage)
 
   if (bounds.maximized) {
@@ -423,6 +426,12 @@ app.on('ready', function () {
   registerBundleProtocol(session.defaultSession)
 
   const newWin = createWindow()
+
+  if (typeof extensionManager !== 'undefined' && extensionManager.initialize) {
+    extensionManager.initialize(newWin).catch(function (err) {
+      console.error('[ERROR] Failed to initialize extensionManager:', err)
+    })
+  }
 
   getWindowWebContents(newWin).on('did-finish-load', function () {
     // if a URL was passed as a command line argument (probably because Min is set as the default browser on Linux), open it.

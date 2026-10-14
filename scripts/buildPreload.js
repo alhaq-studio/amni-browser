@@ -12,7 +12,7 @@ const modules = [
   'js/preload/passwordFill.js',
   'js/preload/translate.js',
   'js/preload/amniBlockerPreload.js',
-  'js/preload/amniBlurPreload.js'
+  'js/preload/extensionBridgePreload.js'
 ]
 
 function buildPreload() {

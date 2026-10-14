@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-string="genericError">Error</title>
     <link rel="stylesheet" href="../pagebase.css" />
   </head>
 
@@ -11,12 +12,22 @@
       <h1 id="error-name"></h1>
       <h2 id="error-desc"></h2>
 
-      <button id="secondary-button" class="secondary-button" hidden></button>
+      <button
+        id="secondary-button"
+        class="secondary-button"
+        title="More Information"
+        aria-label="More Information"
+        hidden
+      ></button>
       <button
         id="primary-button"
         class="primary-button"
         data-string="errorPagePrimaryAction"
-      ></button>
+        title="Try again"
+        aria-label="Try again"
+      >
+        Try again
+      </button>
     </div>
 
     <script src="../../js/util/settings/settingsContent.js"></script>
