@@ -66,7 +66,14 @@ var navigationButtons = {
     navigationButtons.urlBarText.textContent = displayUrl
 
     if (navigationButtons.urlSecurityIcon) {
-      if (currentUrl.startsWith('https://')) {
+      var isBlockedPage = rawUrl.startsWith('min://app/pages/blocked/') ||
+        rawUrl.startsWith('min://blocked') ||
+        (urlParser.isInternalURL(rawUrl) && rawUrl.includes('/pages/blocked/'))
+
+      if (isBlockedPage) {
+        navigationButtons.urlSecurityIcon.className = 'i carbon:security url-security-icon blocked'
+        navigationButtons.urlSecurityIcon.setAttribute('title', 'Amni Blocker Protection')
+      } else if (currentUrl.startsWith('https://')) {
         navigationButtons.urlSecurityIcon.className = 'i carbon:locked url-security-icon secure'
         navigationButtons.urlSecurityIcon.setAttribute('title', 'Connection is secure')
       } else if (currentUrl.startsWith('http://')) {
@@ -147,7 +154,10 @@ var navigationButtons = {
       navigationButtons.homeButton.addEventListener('click', function () {
         var selected = tabs.getSelected()
         if (selected) {
-          webviews.update(selected, urlParser.parse('min://newtab'))
+          tabs.update(selected, { url: '', title: (typeof l === 'function' ? l('newTabLabel') : 'New Tab') || 'New Tab' })
+          document.body.classList.add('is-ntp')
+          tabEditor.show(selected)
+          navigationButtons.update()
         }
       })
     }

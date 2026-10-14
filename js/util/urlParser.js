@@ -62,9 +62,38 @@ var urlParser = {
 
     if (url.startsWith('min:') && !url.startsWith('min://app/')) {
       // convert shortened min:// urls to full ones
-      const urlChunks = url.split('?')[0].replace(/min:(\/\/)?/g, '').split('/')
-      const query = url.split('?')[1]
-      return 'min://app/pages/' + urlChunks[0] + (urlChunks[1] ? urlChunks.slice(1).join('/') : '/index.html') + (query ? '?' + query : '')
+      const withoutProto = url.replace(/^min:(\/\/)?/, '')
+
+      let hostAndPath = withoutProto
+      let hash = ''
+      let query = ''
+
+      const hashIdx = hostAndPath.indexOf('#')
+      if (hashIdx !== -1) {
+        hash = hostAndPath.slice(hashIdx)
+        hostAndPath = hostAndPath.slice(0, hashIdx)
+      }
+
+      const queryIdx = hostAndPath.indexOf('?')
+      if (queryIdx !== -1) {
+        query = hostAndPath.slice(queryIdx)
+        hostAndPath = hostAndPath.slice(0, queryIdx)
+      }
+
+      if (hash && hash.indexOf('?') !== -1 && !query) {
+        const qIdx = hash.indexOf('?')
+        query = hash.slice(qIdx)
+        hash = hash.slice(0, qIdx)
+      }
+
+      const urlChunks = hostAndPath.split('/').filter(Boolean)
+      const host = urlChunks[0] || 'newtab'
+      const pathSuffix = urlChunks.length > 1 ? '/' + urlChunks.slice(1).join('/') : '/index.html'
+
+      if (host === 'pages') {
+        return 'min://app/' + urlChunks.join('/') + query + hash
+      }
+      return 'min://app/pages/' + host + pathSuffix + query + hash
     }
 
     // if the url starts with a (supported) protocol

@@ -31,7 +31,7 @@
             <i class="i carbon:settings"></i>
             <span>Additional Features</span>
           </a>
-          <a href="min://welcome" class="quick-nav-pill welcome-pill">
+          <a href="min://app/pages/welcome/index.html" class="quick-nav-pill welcome-pill">
             <i class="i carbon:launch"></i>
             <span>Welcome Setup Tour</span>
           </a>
@@ -43,7 +43,7 @@
     <div class="settings-container" id="appearance-settings-container">
       <div class="settings-section-header">
         <h3 data-string="settingsAppearanceHeading"></h3>
-        <a href="min://welcome" class="tour-relaunch-link">
+        <a href="min://app/pages/welcome/index.html" class="tour-relaunch-link">
           <i class="i carbon:launch"></i>
           <span>Re-run Welcome Setup</span>
         </a>
@@ -206,6 +206,22 @@
         </div>
       </div>
 
+      <div class="setting-section" id="amni-strictness-section">
+        <label for="amni-blocker-strictness">Protection Strictness: <strong id="amni-blocker-strictness-label">Standard (Recommended)</strong></label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Adjust the content shielding sensitivity level.
+        </div>
+        <input
+          type="range"
+          id="amni-blocker-strictness"
+          min="0"
+          max="2"
+          step="1"
+          value="1"
+          style="width: 100%; max-width: 300px; margin-top: 0.5em;"
+        />
+      </div>
+
       <div class="setting-section" id="amni-custom-blocklist-section">
         <label for="amni-custom-blocklist-input">Custom Blocked Domains</label>
         <div class="settings-info-subheading setting-secondary-label">
@@ -229,6 +245,91 @@
           spellcheck="false"
           id="amni-custom-allowlist-input"
           placeholder="work-tools.org, safe-reference.edu"
+          style="width: 100%; max-width: 500px; margin-top: 0.5em;"
+          rows="2"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- AmniBlur & AmniHaze Visual Media Moderation Settings Container -->
+    <div class="settings-container" id="amniblur-settings-container">
+      <div class="settings-section-header">
+        <div class="header-with-badge">
+          <h3>AmniBlur &amp; AmniHaze (Visual Media Censoring)</h3>
+          <span class="protection-status-tag" id="amniblur-status-tag">[VISUAL SHIELD ACTIVE]</span>
+        </div>
+      </div>
+
+      <div class="settings-info-subheading" id="amniblur-statistics">
+        <i class="i carbon:view-off"></i>
+        <span>Visual Guard Counter: <strong id="amniblur-images-count">0</strong> media items censored on-device</span>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amniblur-enable" />
+        <label for="checkbox-amniblur-enable">Enable On-Device Visual Media Censoring (Recommended)</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Dynamically moderates and blurs adult, sensual, or provocative imagery and videos in real time before your eyes. Processing executes 100% locally on-device.
+        </div>
+      </div>
+
+      <div class="setting-section" id="amniblur-amount-section">
+        <label for="amniblur-blur-amount">Blur Intensity: <strong id="amniblur-blur-amount-label">25px (Balanced)</strong></label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Control how heavily sensitive images and video frames are blurred.
+        </div>
+        <input
+          type="range"
+          id="amniblur-blur-amount"
+          min="10"
+          max="40"
+          step="5"
+          value="25"
+          style="width: 100%; max-width: 300px; margin-top: 0.5em;"
+        />
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amniblur-reveal" />
+        <label for="checkbox-amniblur-reveal">Allow Click-to-Reveal</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Temporarily unblur a masked media item by clicking on it. Clicking again re-applies the gaze shield.
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amniblur-blurry-start" />
+        <label for="checkbox-amniblur-blurry-start">Blurry-Start Mode (Prevent Flashes)</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Temporarily masks newly loaded media elements while local on-device classification is completing to eliminate brief visual flashes.
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amniblur-gray" />
+        <label for="checkbox-amniblur-gray">Grayscale Masking</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Desaturates all masked visual media to 100% monochrome grayscale for enhanced modesty.
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <input type="checkbox" id="checkbox-amniblur-videos" />
+        <label for="checkbox-amniblur-videos">Video Frame Moderation</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Applies smart blur shielding to HTML5 video posters and media players.
+        </div>
+      </div>
+
+      <div class="setting-section" id="amniblur-whitelist-section">
+        <label for="amniblur-whitelist-input">Visual Shield Whitelist (Exceptions)</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Domains where visual blurring is paused (comma-separated or line-separated).
+        </div>
+        <textarea
+          spellcheck="false"
+          id="amniblur-whitelist-input"
+          placeholder="trusted-family-photos.com, medical-reference.org"
           style="width: 100%; max-width: 500px; margin-top: 0.5em;"
           rows="2"
         ></textarea>

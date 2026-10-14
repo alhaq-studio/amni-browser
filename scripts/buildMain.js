@@ -14,6 +14,7 @@ const modules = [
   'main/main.js',
   'main/minInternalProtocol.js',
   'main/amniBlocker.js',
+  'main/amniBlurManager.js',
   'main/filtering.js',
   'main/viewManager.js',
   'main/download.js',

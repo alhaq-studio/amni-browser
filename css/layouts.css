@@ -1,13 +1,48 @@
 /* Amni Browser Multi-UI Layout Engine */
 
-/* Strict no-drag rule for lower navigation bar and interactive elements */
+/* Layout Height Custom Properties */
+:root {
+  --chrome-top-height: 76px;
+  --chrome-bottom-height: 0px;
+}
+
+body[data-ui-mode="standard"],
+body[data-ui-mode="islamic"] {
+  --chrome-top-height: 76px;
+  --chrome-bottom-height: 0px;
+}
+
+body[data-ui-mode="minimalist"],
+body[data-ui-mode="minimal"] {
+  --chrome-top-height: 36px;
+  --chrome-bottom-height: 0px;
+}
+
+@media (max-width: 640px) {
+  body[data-ui-mode="standard"] .tab-item,
+  body[data-ui-mode="islamic"] .tab-item {
+    min-width: 60px !important;
+    max-width: 140px !important;
+  }
+  body[data-ui-mode="standard"] .nav-action-bar,
+  body[data-ui-mode="islamic"] .nav-action-bar {
+    padding: 3px 6px 5px 6px !important;
+    gap: 4px !important;
+  }
+}
+
+/* Strict no-drag rule for navigation bar and window control buttons */
 #nav-action-bar,
 #nav-action-bar *,
 .navbar-action-button,
 .url-bar-box,
 .url-bar-box *,
 #tabs-inner,
-#tabs-inner * {
+#tabs-inner *,
+.windows-caption-buttons,
+.windows-caption-buttons *,
+#linux-control-buttons,
+#linux-control-buttons * {
   -webkit-app-region: no-drag !important;
 }
 
@@ -19,9 +54,9 @@ body[data-ui-mode="standard"] #navbar,
 body[data-ui-mode="islamic"] #navbar {
   display: flex !important;
   flex-direction: column !important;
-  height: calc(76px + var(--control-space-top)) !important;
-  padding-top: var(--control-space-top) !important;
-  padding-left: var(--control-space-left) !important;
+  height: calc(var(--chrome-top-height, 76px) + var(--control-space-top, 0px)) !important;
+  padding-top: var(--control-space-top, 0px) !important;
+  padding-left: 0 !important;
   padding-right: 0 !important;
   overflow: visible !important;
 }
@@ -30,8 +65,8 @@ body.windows.maximized[data-ui-mode="standard"] #navbar,
 body.windows.maximized[data-ui-mode="islamic"] #navbar,
 body.linux.maximized[data-ui-mode="standard"] #navbar,
 body.linux.maximized[data-ui-mode="islamic"] #navbar {
-  padding-top: 6px !important;
-  height: calc(76px + 6px) !important;
+  padding-top: var(--control-space-top, 4px) !important;
+  height: calc(var(--chrome-top-height, 76px) + var(--control-space-top, 4px)) !important;
 }
 
 /* Tier 1: Tab Strip Row */
@@ -41,12 +76,13 @@ body[data-ui-mode="islamic"] .tab-strip-tier {
   align-items: center !important;
   height: 36px !important;
   min-height: 36px !important;
-  width: 100% !important;
+  width: calc(100% - var(--control-space-right, 138px) - 48px) !important;
+  max-width: calc(100% - var(--control-space-right, 138px) - 48px) !important;
   position: relative !important;
   z-index: 2 !important;
   box-sizing: border-box !important;
-  padding-left: 8px !important;
-  padding-right: calc(var(--control-space-right) + 48px) !important;
+  padding-left: calc(var(--control-space-left) + 8px) !important;
+  padding-right: 8px !important;
   -webkit-app-region: drag !important;
 }
 
@@ -162,18 +198,21 @@ body[data-ui-mode="islamic"] .tab-item .tab-close-button:hover {
 }
 
 /* Tab Colors in Standard Mode */
-body.dark-theme[data-ui-mode="standard"] .tab-item {
+body.dark-theme[data-ui-mode="standard"] .tab-item,
+body.dark-mode[data-ui-mode="standard"] .tab-item {
   color: #8b949e !important;
   background-color: transparent !important;
   border-bottom: 2px solid transparent !important;
 }
 
-body.dark-theme[data-ui-mode="standard"] .tab-item:hover {
+body.dark-theme[data-ui-mode="standard"] .tab-item:hover,
+body.dark-mode[data-ui-mode="standard"] .tab-item:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: #f0f6fc !important;
 }
 
-body.dark-theme[data-ui-mode="standard"] .tab-item.active {
+body.dark-theme[data-ui-mode="standard"] .tab-item.active,
+body.dark-mode[data-ui-mode="standard"] .tab-item.active {
   background-color: rgb(33, 37, 43) !important;
   color: #ffffff !important;
   border-bottom: 2px solid #3b82f6 !important;
@@ -224,10 +263,12 @@ body[data-ui-mode="islamic"] #add-tab-button {
   transition: background-color 0.15s, color 0.15s !important;
 }
 
-body.dark-theme[data-ui-mode="standard"] #add-tab-button {
+body.dark-theme[data-ui-mode="standard"] #add-tab-button,
+body.dark-mode[data-ui-mode="standard"] #add-tab-button {
   color: #c9d1d9 !important;
 }
-body.dark-theme[data-ui-mode="standard"] #add-tab-button:hover {
+body.dark-theme[data-ui-mode="standard"] #add-tab-button:hover,
+body.dark-mode[data-ui-mode="standard"] #add-tab-button:hover {
   background-color: rgba(255, 255, 255, 0.12) !important;
   color: #ffffff !important;
 }
@@ -242,29 +283,41 @@ body:not(.dark-theme):not(.dark-mode)[data-ui-mode="standard"] #add-tab-button:h
 
 /* Task Switch Button positioning and styling in Two-Tier mode */
 body[data-ui-mode="standard"] #switch-task-button,
-body[data-ui-mode="islamic"] #switch-task-button {
-  top: calc(var(--control-space-top) + 2px) !important;
-  right: calc(var(--control-space-right) + 6px) !important;
+body[data-ui-mode="islamic"] #switch-task-button,
+body[data-ui-mode="minimalist"] #switch-task-button {
+  position: fixed !important;
+  top: calc(var(--control-space-top, 0px) + 3px) !important;
+  right: calc(var(--control-space-right, 138px) + 6px) !important;
   width: 30px !important;
   height: 30px !important;
   border-radius: 6px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  z-index: 12 !important;
+  z-index: 10000 !important;
+  -webkit-app-region: no-drag !important;
+  pointer-events: auto !important;
+}
+
+body.task-overlay-is-shown #switch-task-button {
+  z-index: 0 !important;
+  pointer-events: none !important;
 }
 
 body.windows.maximized[data-ui-mode="standard"] #switch-task-button,
-body.windows.maximized[data-ui-mode="islamic"] #switch-task-button {
-  top: 3px !important;
+body.windows.maximized[data-ui-mode="islamic"] #switch-task-button,
+body.windows.maximized[data-ui-mode="minimalist"] #switch-task-button {
+  top: calc(var(--control-space-top, 4px) + 3px) !important;
 }
 
-body.dark-theme[data-ui-mode="standard"] #switch-task-button {
+body.dark-theme[data-ui-mode="standard"] #switch-task-button,
+body.dark-mode[data-ui-mode="standard"] #switch-task-button {
   color: #e6edf3 !important;
   background-color: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
-body.dark-theme[data-ui-mode="standard"] #switch-task-button:hover {
+body.dark-theme[data-ui-mode="standard"] #switch-task-button:hover,
+body.dark-mode[data-ui-mode="standard"] #switch-task-button:hover {
   background-color: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
 }
@@ -365,7 +418,8 @@ body[data-ui-mode="standard"] .url-bar-box {
   border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-body.dark-theme[data-ui-mode="standard"] .url-bar-box {
+body.dark-theme[data-ui-mode="standard"] .url-bar-box,
+body.dark-mode[data-ui-mode="standard"] .url-bar-box {
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -406,6 +460,11 @@ body[data-ui-mode="standard"] .url-bar-box:focus-within {
 
 .url-security-icon.internal {
   color: #3b82f6;
+  opacity: 0.95;
+}
+
+.url-security-icon.blocked {
+  color: #f59e0b;
   opacity: 0.95;
 }
 
@@ -582,7 +641,8 @@ body[data-ui-mode="islamic"] .amni-shield-button .shield-badge-dot {
 /* Searchbar floating dropdown docked beneath Tier 2 */
 body[data-ui-mode="standard"] #searchbar,
 body[data-ui-mode="islamic"] #searchbar {
-  top: calc(76px + var(--control-space-top)) !important;
+  top: calc(var(--chrome-top-height, 76px) + var(--control-space-top)) !important;
+  max-height: calc(100vh - var(--chrome-top-height, 76px) - var(--control-space-top) - 24px) !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
   border-radius: 0 0 10px 10px !important;
@@ -596,7 +656,7 @@ body.windows.maximized[data-ui-mode="standard"] #searchbar,
 body.windows.maximized[data-ui-mode="islamic"] #searchbar,
 body.linux.maximized[data-ui-mode="standard"] #searchbar,
 body.linux.maximized[data-ui-mode="islamic"] #searchbar {
-  top: calc(76px + 6px) !important;
+  top: calc(var(--chrome-top-height, 76px) + 6px) !important;
 }
 
 body[data-ui-mode="standard"] #searchbar .searchbar-item,
@@ -606,7 +666,8 @@ body[data-ui-mode="islamic"] #searchbar .searchbar-item {
   box-sizing: border-box !important;
 }
 
-body.dark-theme[data-ui-mode="standard"] #searchbar {
+body.dark-theme[data-ui-mode="standard"] #searchbar,
+body.dark-mode[data-ui-mode="standard"] #searchbar {
   background: rgb(33, 37, 43) !important;
   color: lightgrey !important;
   border-color: rgba(255, 255, 255, 0.12) !important;

@@ -14,26 +14,26 @@
   <body data-ui-mode="standard">
     <div class="window-drag-area"></div>
 
-    <div class="windows-caption-buttons">
-      <div class="element caption-minimise">
-        <svg>
-          <line x1="1" y1="5.5" x2="11" y2="5.5" />
+    <div class="windows-caption-buttons" aria-label="Window Controls">
+      <div class="element caption-minimise" title="Minimize" aria-label="Minimize">
+        <svg viewBox="0 0 12 12">
+          <line x1="1" y1="6" x2="11" y2="6" stroke-width="1" />
         </svg>
       </div>
-      <div class="element caption-maximize">
-        <svg>
-          <rect x="1.5" y="1.5" width="9" height="9" />
+      <div class="element caption-maximize" title="Maximize" aria-label="Maximize">
+        <svg viewBox="0 0 12 12">
+          <rect x="1.5" y="1.5" width="9" height="9" stroke-width="1" fill="none" />
         </svg>
       </div>
-      <div class="element caption-restore">
-        <svg>
-          <rect x="1.5" y="3.5" width="7" height="7" />
-          <polyline points="3.5,3.5 3.5,1.5 10.5,1.5 10.5,8.5 8.5,8.5" />
+      <div class="element caption-restore" title="Restore Down" aria-label="Restore Down" hidden>
+        <svg viewBox="0 0 12 12">
+          <rect x="1.5" y="3.5" width="7" height="7" stroke-width="1" fill="none" />
+          <polyline points="3.5,3.5 3.5,1.5 10.5,1.5 10.5,8.5 8.5,8.5" stroke-width="1" fill="none" />
         </svg>
       </div>
-      <div class="element caption-close">
-        <svg>
-          <path d="M1,1 l 10,10 M1,11 l 10,-10" />
+      <div class="element caption-close" title="Close" aria-label="Close">
+        <svg viewBox="0 0 12 12">
+          <path d="M1.5,1.5 L10.5,10.5 M10.5,1.5 L1.5,10.5" stroke-width="1" />
         </svg>
       </div>
     </div>
@@ -211,7 +211,7 @@
 
     <button
       id="switch-task-button"
-      class="navbar-action-button theme-text-color windowDragHandle"
+      class="navbar-action-button theme-text-color"
       data-label="viewTasks"
       title="Tasks &amp; Workspaces"
       aria-label="Tasks &amp; Workspaces"

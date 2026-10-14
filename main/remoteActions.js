@@ -76,30 +76,67 @@ ipc.handle('clearStorageData', function () {
 
 /* window actions */
 
+function getWindowForEvent (e) {
+  const winObj = windows.windowFromContents(e.sender)
+  if (winObj && winObj.win) {
+    return winObj.win
+  }
+  if (typeof BaseWindow !== 'undefined' && BaseWindow.fromWebContents) {
+    const nativeWin = BaseWindow.fromWebContents(e.sender)
+    if (nativeWin) return nativeWin
+  }
+  return windows.getCurrent()
+}
+
 ipc.handle('minimize', function (e) {
-  windows.windowFromContents(e.sender).win.minimize()
-  // workaround for https://github.com/minbrowser/min/issues/1662
-  e.sender.send('minimize')
+  const win = getWindowForEvent(e)
+  if (win) {
+    win.minimize()
+    // workaround for https://github.com/minbrowser/min/issues/1662
+    e.sender.send('minimize')
+  }
 })
 
 ipc.handle('maximize', function (e) {
-  windows.windowFromContents(e.sender).win.maximize()
-  // workaround for https://github.com/minbrowser/min/issues/1662
-  e.sender.send('maximize')
+  const win = getWindowForEvent(e)
+  if (win) {
+    win.maximize()
+    // workaround for https://github.com/minbrowser/min/issues/1662
+    e.sender.send('maximize')
+  }
 })
 
 ipc.handle('unmaximize', function (e) {
-  windows.windowFromContents(e.sender).win.unmaximize()
-  // workaround for https://github.com/minbrowser/min/issues/1662
-  e.sender.send('unmaximize')
+  const win = getWindowForEvent(e)
+  if (win) {
+    win.unmaximize()
+    // workaround for https://github.com/minbrowser/min/issues/1662
+    e.sender.send('unmaximize')
+  }
 })
 
 ipc.handle('close', function (e) {
-  windows.windowFromContents(e.sender).win.close()
+  const win = getWindowForEvent(e)
+  if (win) {
+    win.close()
+  }
 })
 
 ipc.handle('setFullScreen', function (e, fullScreen) {
-  windows.windowFromContents(e.sender).win.setFullScreen(e, fullScreen)
+  const win = getWindowForEvent(e)
+  if (win) {
+    win.setFullScreen(Boolean(fullScreen))
+  }
+})
+
+ipc.handle('isMaximized', function (e) {
+  const win = getWindowForEvent(e)
+  return win ? win.isMaximized() : false
+})
+
+ipc.handle('isFullScreen', function (e) {
+  const win = getWindowForEvent(e)
+  return win ? win.isFullScreen() : false
 })
 
 //workaround for https://github.com/electron/electron/issues/38540

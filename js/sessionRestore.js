@@ -81,16 +81,27 @@ const sessionRestore = {
 
     try {
       // first run, show the welcome onboarding
-      if (!savedStringData || !settings.get('firstRunCompleted')) {
+      if (!savedStringData) {
         tasks.setSelected(tasks.add()) // create a new task
-
-        var newTab = tasks.getSelected().tabs.add({
-          url: 'min://welcome'
-        })
-        browserUI.addTab(newTab, {
-          enterEditMode: false
-        })
+        if (!settings.get('firstRunCompleted')) {
+          if (typeof settings !== 'undefined' && settings.set) {
+            settings.set('firstRunCompleted', true)
+          }
+          var welcomeTab = tasks.getSelected().tabs.add({
+            url: 'min://app/pages/welcome/index.html'
+          })
+          browserUI.addTab(welcomeTab, {
+            enterEditMode: false
+          })
+        } else {
+          browserUI.addTab(tasks.getSelected().tabs.add())
+        }
         return
+      }
+
+      // If user had existing saved data but firstRunCompleted was missing, persist it to prevent future wipes
+      if (!settings.get('firstRunCompleted') && typeof settings !== 'undefined' && settings.set) {
+        settings.set('firstRunCompleted', true)
       }
 
       var data = JSON.parse(savedStringData)

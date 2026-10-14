@@ -15,10 +15,10 @@ window.fs = require('fs')
 window.EventEmitter = require('events')
 window.ipc = electron.ipcRenderer
 
-if (navigator.platform === 'MacIntel') {
+if (process.platform === 'darwin' || navigator.platform === 'MacIntel') {
   document.body.classList.add('mac')
   window.platformType = 'mac'
-} else if (navigator.platform === 'Win32') {
+} else if (process.platform === 'win32' || navigator.platform === 'Win32') {
   document.body.classList.add('windows')
   window.platformType = 'windows'
 } else {
@@ -118,6 +118,8 @@ window.addEventListener('load', function () {
 
   document.body.addEventListener('mouseup', function () {
     isMouseDown = false
+    isDragging = false
+    distance = 0
   })
 
   var dragHandles = document.getElementsByClassName('windowDragHandle')
@@ -133,8 +135,14 @@ window.addEventListener('load', function () {
 
   document.body.addEventListener('click', function (e) {
     if (isDragging && distance >= 10.0) {
+      if (e.target.closest('button, input, a, .element, .navbar-action-button, .windows-caption-buttons')) {
+        isDragging = false
+        distance = 0
+        return
+      }
       e.stopImmediatePropagation()
       isDragging = false
+      distance = 0
     }
   }, true)
 })

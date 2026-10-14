@@ -85,12 +85,33 @@ if (!isFirstInstance) {
   return
 }
 
+function getWindowNormalBounds (win) {
+  if (win && typeof win.getNormalBounds === 'function') {
+    try {
+      const nb = win.getNormalBounds()
+      if (nb && nb.width > 0 && nb.height > 0) {
+        return nb
+      }
+    } catch (e) {}
+  }
+  return win ? win.getBounds() : null
+}
+
 var saveWindowBounds = function () {
-  if (windows.getCurrent()) {
-    var bounds = Object.assign(windows.getCurrent().getBounds(), {
-      maximized: windows.getCurrent().isMaximized()
-    })
-    fs.writeFileSync(path.join(userDataPath, 'windowBounds.json'), JSON.stringify(bounds))
+  const currentWin = windows.getCurrent()
+  if (currentWin) {
+    const isMax = currentWin.isMaximized()
+    const normalBounds = getWindowNormalBounds(currentWin) || { x: 50, y: 50, width: 1050, height: 700 }
+    const bounds = {
+      x: normalBounds.x,
+      y: normalBounds.y,
+      width: normalBounds.width,
+      height: normalBounds.height,
+      maximized: isMax
+    }
+    try {
+      fs.writeFileSync(path.join(userDataPath, 'windowBounds.json'), JSON.stringify(bounds))
+    } catch (e) {}
   }
 }
 
@@ -155,21 +176,36 @@ function handleCommandLineArguments (argv) {
 }
 
 function createWindow (customArgs = {}) {
-  var bounds;
+  var bounds
 
   try {
     var data = fs.readFileSync(path.join(userDataPath, 'windowBounds.json'), 'utf-8')
     bounds = JSON.parse(data)
   } catch (e) {}
 
-  if (!bounds) { // there was an error, probably because the file doesn't exist
-    var size = electron.screen.getPrimaryDisplay().workAreaSize
+  var primaryDisplay = electron.screen.getPrimaryDisplay()
+  var workArea = primaryDisplay.workArea
+
+  if (!bounds || typeof bounds.width !== 'number' || typeof bounds.height !== 'number') {
     bounds = {
-      x: 0,
-      y: 0,
-      width: size.width,
-      height: size.height,
+      x: Math.round(workArea.x + (workArea.width - 1050) / 2),
+      y: Math.round(workArea.y + (workArea.height - 700) / 2),
+      width: 1050,
+      height: 700,
       maximized: true
+    }
+  }
+
+  // If another window already exists, cascade this new window so it does not obscure the existing one
+  if (windows.getAll().length > 0) {
+    var currentWin = windows.getCurrent()
+    if (currentWin) {
+      var curBounds = currentWin.isMaximized() ? (getWindowNormalBounds(currentWin) || currentWin.getBounds()) : currentWin.getBounds()
+      bounds.x = curBounds.x + 30
+      bounds.y = curBounds.y + 30
+      bounds.width = curBounds.width || 1050
+      bounds.height = curBounds.height || 700
+      bounds.maximized = false
     }
   }
 
@@ -178,11 +214,18 @@ function createWindow (customArgs = {}) {
   // see: https://github.com/minbrowser/min/issues/904
   var containingRect = electron.screen.getDisplayMatching(bounds).workArea
 
+  var normalWidth = bounds.width
+  var normalHeight = bounds.height
+  if (normalWidth >= containingRect.width && normalHeight >= containingRect.height) {
+    normalWidth = Math.min(1050, Math.round(containingRect.width * 0.8))
+    normalHeight = Math.min(700, Math.round(containingRect.height * 0.8))
+  }
+
   bounds = {
-    x: clamp(bounds.x, containingRect.x, (containingRect.x + containingRect.width) - bounds.width),
-    y: clamp(bounds.y, containingRect.y, (containingRect.y + containingRect.height) - bounds.height),
-    width: clamp(bounds.width, 0, containingRect.width),
-    height: clamp(bounds.height, 0, containingRect.height),
+    x: clamp(bounds.x, containingRect.x, Math.max(containingRect.x, (containingRect.x + containingRect.width) - normalWidth)),
+    y: clamp(bounds.y, containingRect.y, Math.max(containingRect.y, (containingRect.y + containingRect.height) - normalHeight)),
+    width: clamp(normalWidth, 400, containingRect.width),
+    height: clamp(normalHeight, 350, containingRect.height),
     maximized: bounds.maximized
   }
 
@@ -253,13 +296,16 @@ function createWindowWithBounds (bounds, customArgs) {
     newWin.title = title
   })
 
-  newWin.on('resize', function () {
-    // The result of getContentBounds doesn't update until the next tick
+  function updateMainViewBounds () {
     setTimeout(function () {
-      const winBounds = newWin.getContentBounds()
-      mainView.setBounds({x: 0, y: 0, width: winBounds.width, height: winBounds.height})
+      if (!newWin.isDestroyed()) {
+        const winBounds = newWin.getContentBounds()
+        mainView.setBounds({x: 0, y: 0, width: winBounds.width, height: winBounds.height})
+      }
     }, 0)
-  })
+  }
+
+  newWin.on('resize', updateMainViewBounds)
 
   newWin.on('close', function () {
     // save the window size for the next launch of the app
@@ -279,14 +325,18 @@ function createWindowWithBounds (bounds, customArgs) {
 
   newWin.on('restore', function () {
     windows.getState(newWin).isMinimized = false
+    sendIPCToWindow(newWin, 'restore')
+    updateMainViewBounds()
   })
 
   newWin.on('maximize', function () {
     sendIPCToWindow(newWin, 'maximize')
+    updateMainViewBounds()
   })
 
   newWin.on('unmaximize', function () {
     sendIPCToWindow(newWin, 'unmaximize')
+    updateMainViewBounds()
   })
   
   newWin.on('focus', function () {
@@ -302,22 +352,26 @@ function createWindowWithBounds (bounds, customArgs) {
 
   newWin.on('enter-full-screen', function () {
     sendIPCToWindow(newWin, 'enter-full-screen')
+    updateMainViewBounds()
   })
 
   newWin.on('leave-full-screen', function () {
     sendIPCToWindow(newWin, 'leave-full-screen')
     // https://github.com/minbrowser/min/issues/1093
     newWin.setMenuBarVisibility(false)
+    updateMainViewBounds()
   })
 
   newWin.on('enter-html-full-screen', function () {
     sendIPCToWindow(newWin, 'enter-html-full-screen')
+    updateMainViewBounds()
   })
 
   newWin.on('leave-html-full-screen', function () {
     sendIPCToWindow(newWin, 'leave-html-full-screen')
     // https://github.com/minbrowser/min/issues/952
     newWin.setMenuBarVisibility(false)
+    updateMainViewBounds()
   })
 
   /*

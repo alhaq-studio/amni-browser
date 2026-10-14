@@ -725,6 +725,19 @@ var amniBlockedRequestsCount = document.getElementById('amni-blocked-requests-co
 var amniCustomBlocklistInput = document.getElementById('amni-custom-blocklist-input')
 var amniCustomAllowlistInput = document.getElementById('amni-custom-allowlist-input')
 var amniProtectionStatusTag = document.getElementById('amni-protection-status-tag')
+var strictnessInput = document.getElementById('amni-blocker-strictness')
+var strictnessLabel = document.getElementById('amni-blocker-strictness-label')
+
+function normalizeDomain (input) {
+  if (!input || typeof input !== 'string') return ''
+  let clean = input.trim().toLowerCase()
+  clean = clean.replace(/^[a-z0-9]+:\/\//i, '')
+  clean = clean.split('/')[0].split('?')[0].split('#')[0]
+  clean = clean.split(':')[0]
+  clean = clean.replace(/^www\./i, '')
+  clean = clean.replace(/\.+$/, '')
+  return clean
+}
 
 function updateAmniProtectionStatusTag () {
   if (!amniProtectionStatusTag) return
@@ -740,7 +753,7 @@ function updateAmniProtectionStatusTag () {
 }
 
 if (checkboxAmniAdult) {
-  settings.get('amniAdultContentEnabled', function (val) {
+  settings.listen('amniAdultContentEnabled', function (val) {
     checkboxAmniAdult.checked = val !== false
     updateAmniProtectionStatusTag()
   })
@@ -751,7 +764,7 @@ if (checkboxAmniAdult) {
 }
 
 if (checkboxAmniHarmful) {
-  settings.get('amniHarmfulContentEnabled', function (val) {
+  settings.listen('amniHarmfulContentEnabled', function (val) {
     checkboxAmniHarmful.checked = val !== false
     updateAmniProtectionStatusTag()
   })
@@ -766,34 +779,175 @@ if (amniBlockedRequestsCount) {
     var count = val || 0
     amniBlockedRequestsCount.textContent = new Intl.NumberFormat().format(count)
   })
-  settings.get('amniBlockedCount', function (val) {
-    var count = val || 0
-    amniBlockedRequestsCount.textContent = new Intl.NumberFormat().format(count)
-  })
 }
 
 if (amniCustomBlocklistInput) {
-  settings.get('amniCustomBlockedDomains', function (list) {
+  settings.listen('amniCustomBlockedDomains', function (list) {
     if (Array.isArray(list)) {
       amniCustomBlocklistInput.value = list.join(', ')
     }
   })
   amniCustomBlocklistInput.addEventListener('change', function () {
     var raw = this.value || ''
-    var domains = raw.split(/[\n,]+/).map(d => d.trim().toLowerCase()).filter(Boolean)
+    var domains = Array.from(new Set(
+      raw.split(/[\n,]+/).map(normalizeDomain).filter(Boolean)
+    ))
     settings.set('amniCustomBlockedDomains', domains)
+    settings.set('amniBlockerCustomBlocked', domains)
   })
 }
 
 if (amniCustomAllowlistInput) {
-  settings.get('amniCustomAllowedDomains', function (list) {
+  settings.listen('amniCustomAllowedDomains', function (list) {
     if (Array.isArray(list)) {
       amniCustomAllowlistInput.value = list.join(', ')
     }
   })
   amniCustomAllowlistInput.addEventListener('change', function () {
     var raw = this.value || ''
-    var domains = raw.split(/[\n,]+/).map(d => d.trim().toLowerCase()).filter(Boolean)
+    var domains = Array.from(new Set(
+      raw.split(/[\n,]+/).map(normalizeDomain).filter(Boolean)
+    ))
     settings.set('amniCustomAllowedDomains', domains)
+    settings.set('amniBlockerCustomAllowed', domains)
   })
 }
+
+function updateStrictnessLabel (level) {
+  if (!strictnessLabel) return
+  var labels = ['Low (Explicit Domains Only)', 'Standard (Recommended)', 'Strict (Aggressive Filter)']
+  strictnessLabel.textContent = labels[level] || labels[1]
+}
+
+if (strictnessInput) {
+  settings.listen('amniBlockerStrictness', function (val) {
+    var level = (typeof val === 'number') ? val : 1
+    strictnessInput.value = level
+    updateStrictnessLabel(level)
+  })
+  strictnessInput.addEventListener('input', function () {
+    updateStrictnessLabel(parseInt(this.value, 10))
+  })
+  strictnessInput.addEventListener('change', function () {
+    var level = parseInt(this.value, 10)
+    settings.set('amniBlockerStrictness', level)
+  })
+}
+
+/* AmniBlur & AmniHaze Visual Media Censoring Settings Management */
+var checkboxAmniBlurEnable = document.getElementById('checkbox-amniblur-enable')
+var amniblurStatusTag = document.getElementById('amniblur-status-tag')
+var amniblurImagesCount = document.getElementById('amniblur-images-count')
+var amniblurBlurAmountInput = document.getElementById('amniblur-blur-amount')
+var amniblurBlurAmountLabel = document.getElementById('amniblur-blur-amount-label')
+var checkboxAmniBlurReveal = document.getElementById('checkbox-amniblur-reveal')
+var checkboxAmniBlurBlurryStart = document.getElementById('checkbox-amniblur-blurry-start')
+var checkboxAmniBlurGray = document.getElementById('checkbox-amniblur-gray')
+var checkboxAmniBlurVideos = document.getElementById('checkbox-amniblur-videos')
+var amniblurWhitelistInput = document.getElementById('amniblur-whitelist-input')
+
+function updateAmniBlurStatusTag () {
+  if (!amniblurStatusTag) return
+  var isEnabled = checkboxAmniBlurEnable ? checkboxAmniBlurEnable.checked : true
+  if (isEnabled) {
+    amniblurStatusTag.textContent = '[VISUAL SHIELD ACTIVE]'
+    amniblurStatusTag.classList.remove('inactive')
+  } else {
+    amniblurStatusTag.textContent = '[VISUAL SHIELD PAUSED]'
+    amniblurStatusTag.classList.add('inactive')
+  }
+}
+
+function updateAmniBlurAmountLabel (amount) {
+  if (!amniblurBlurAmountLabel) return
+  var desc = 'Balanced'
+  if (amount <= 15) desc = 'Mild'
+  else if (amount >= 35) desc = 'Maximum Shield'
+  else if (amount >= 30) desc = 'Strong'
+  amniblurBlurAmountLabel.textContent = `${amount}px (${desc})`
+}
+
+if (checkboxAmniBlurEnable) {
+  settings.listen('amniBlurEnabled', function (val) {
+    checkboxAmniBlurEnable.checked = val !== false
+    updateAmniBlurStatusTag()
+  })
+  checkboxAmniBlurEnable.addEventListener('change', function () {
+    settings.set('amniBlurEnabled', this.checked)
+    updateAmniBlurStatusTag()
+  })
+}
+
+if (amniblurImagesCount) {
+  settings.listen('amniBlurredImagesCount', function (val) {
+    var count = val || 0
+    amniblurImagesCount.textContent = new Intl.NumberFormat().format(count)
+  })
+}
+
+if (amniblurBlurAmountInput) {
+  settings.listen('amniBlurAmount', function (val) {
+    var amount = (typeof val === 'number') ? val : 25
+    amniblurBlurAmountInput.value = amount
+    updateAmniBlurAmountLabel(amount)
+  })
+  amniblurBlurAmountInput.addEventListener('input', function () {
+    updateAmniBlurAmountLabel(parseInt(this.value, 10))
+  })
+  amniblurBlurAmountInput.addEventListener('change', function () {
+    var amount = parseInt(this.value, 10)
+    settings.set('amniBlurAmount', amount)
+  })
+}
+
+if (checkboxAmniBlurReveal) {
+  settings.listen('amniBlurAllowClickToReveal', function (val) {
+    checkboxAmniBlurReveal.checked = val !== false
+  })
+  checkboxAmniBlurReveal.addEventListener('change', function () {
+    settings.set('amniBlurAllowClickToReveal', this.checked)
+  })
+}
+
+if (checkboxAmniBlurBlurryStart) {
+  settings.listen('amniBlurryStartMode', function (val) {
+    checkboxAmniBlurBlurryStart.checked = val === true
+  })
+  checkboxAmniBlurBlurryStart.addEventListener('change', function () {
+    settings.set('amniBlurryStartMode', this.checked)
+  })
+}
+
+if (checkboxAmniBlurGray) {
+  settings.listen('amniBlurGray', function (val) {
+    checkboxAmniBlurGray.checked = val === true
+  })
+  checkboxAmniBlurGray.addEventListener('change', function () {
+    settings.set('amniBlurGray', this.checked)
+  })
+}
+
+if (checkboxAmniBlurVideos) {
+  settings.listen('amniBlurVideos', function (val) {
+    checkboxAmniBlurVideos.checked = val !== false
+  })
+  checkboxAmniBlurVideos.addEventListener('change', function () {
+    settings.set('amniBlurVideos', this.checked)
+  })
+}
+
+if (amniblurWhitelistInput) {
+  settings.listen('amniBlurWhitelist', function (list) {
+    if (Array.isArray(list)) {
+      amniblurWhitelistInput.value = list.join(', ')
+    }
+  })
+  amniblurWhitelistInput.addEventListener('change', function () {
+    var raw = this.value || ''
+    var domains = Array.from(new Set(
+      raw.split(/[\n,]+/).map(normalizeDomain).filter(Boolean)
+    ))
+    settings.set('amniBlurWhitelist', domains)
+  })
+}
+

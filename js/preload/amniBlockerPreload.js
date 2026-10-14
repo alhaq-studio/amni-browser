@@ -57,7 +57,16 @@
 
   function redirectBlocked (url, decision) {
     const blockedUrl = `min://app/pages/blocked/index.html?url=${encodeURIComponent(url)}&reason=${encodeURIComponent(decision.reason)}&group=${encodeURIComponent(decision.group)}`
-    window.location.href = blockedUrl
+    if (typeof ipc !== 'undefined' && ipc && ipc.send) {
+      ipc.send('amniBlocker-redirect', {
+        url: url,
+        reason: decision.reason,
+        group: decision.group,
+        blockedUrl: blockedUrl
+      })
+    } else {
+      window.location.href = blockedUrl
+    }
   }
 
   function checkUrl (urlStr) {

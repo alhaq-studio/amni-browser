@@ -9,16 +9,16 @@ function initialize () {
   var windowIsFullscreen = false
 
   var captionMinimize =
-  document.querySelector('.windows-caption-buttons .caption-minimise, body.linux .titlebar-linux .caption-minimise')
+    document.querySelector('.windows-caption-buttons .caption-minimise, body.linux .titlebar-linux .caption-minimise')
 
   var captionMaximize =
-  document.querySelector('.windows-caption-buttons .caption-maximize, body.linux .titlebar-linux .caption-maximize')
+    document.querySelector('.windows-caption-buttons .caption-maximize, body.linux .titlebar-linux .caption-maximize')
 
   var captionRestore =
-  document.querySelector('.windows-caption-buttons .caption-restore, body.linux .titlebar-linux .caption-restore')
+    document.querySelector('.windows-caption-buttons .caption-restore, body.linux .titlebar-linux .caption-restore')
 
   var captionClose =
-  document.querySelector('.windows-caption-buttons .caption-close, body.linux .titlebar-linux .caption-close')
+    document.querySelector('.windows-caption-buttons .caption-close, body.linux .titlebar-linux .caption-close')
 
   var linuxClose = document.querySelector('#linux-control-buttons #close-button')
   var linuxMinimize = document.querySelector('#linux-control-buttons #minimize-button')
@@ -27,27 +27,75 @@ function initialize () {
   function updateCaptionButtons () {
     if (window.platformType === 'windows') {
       if (windowIsMaximized || windowIsFullscreen) {
-        captionMaximize.hidden = true
-        captionRestore.hidden = false
+        if (captionMaximize) captionMaximize.hidden = true
+        if (captionRestore) captionRestore.hidden = false
       } else {
-        captionMaximize.hidden = false
-        captionRestore.hidden = true
+        if (captionMaximize) captionMaximize.hidden = false
+        if (captionRestore) captionRestore.hidden = true
       }
+    }
+  }
+
+  function syncWindowState () {
+    if (window.platformType === 'windows') {
+      ipc.invoke('isMaximized').then(function (isMax) {
+        if (windowIsMaximized !== isMax) {
+          windowIsMaximized = Boolean(isMax)
+          document.body.classList.toggle('maximized', windowIsMaximized)
+          updateCaptionButtons()
+        }
+      }).catch(function () {})
+
+      ipc.invoke('isFullScreen').then(function (isFS) {
+        if (windowIsFullscreen !== isFS) {
+          windowIsFullscreen = Boolean(isFS)
+          document.body.classList.toggle('fullscreen', windowIsFullscreen)
+          updateCaptionButtons()
+        }
+      }).catch(function () {})
     }
   }
 
   if (window.platformType === 'windows') {
     updateCaptionButtons()
+    syncWindowState()
 
-    captionMinimize.addEventListener('click', function (e) {
+    window.addEventListener('resize', syncWindowState)
+
+    var switchTaskBtn = document.getElementById('switch-task-button')
+    if (switchTaskBtn) {
+      switchTaskBtn.addEventListener('mousedown', function (e) {
+        e.stopPropagation()
+      })
+      switchTaskBtn.addEventListener('pointerdown', function (e) {
+        e.stopPropagation()
+      })
+    }
+
+    function setupCaptionBtn (btn, action) {
+      if (!btn) return
+      btn.addEventListener('mousedown', function (e) {
+        e.stopPropagation()
+      })
+      btn.addEventListener('pointerdown', function (e) {
+        e.stopPropagation()
+      })
+      btn.addEventListener('click', function (e) {
+        e.preventDefault()
+        e.stopPropagation()
+        action()
+      })
+    }
+
+    setupCaptionBtn(captionMinimize, function () {
       ipc.invoke('minimize')
     })
 
-    captionMaximize.addEventListener('click', function (e) {
+    setupCaptionBtn(captionMaximize, function () {
       ipc.invoke('maximize')
     })
 
-    captionRestore.addEventListener('click', function (e) {
+    setupCaptionBtn(captionRestore, function () {
       if (windowIsFullscreen) {
         ipc.invoke('setFullScreen', false)
       } else {
@@ -55,33 +103,15 @@ function initialize () {
       }
     })
 
-    captionClose.addEventListener('click', function (e) {
+    setupCaptionBtn(captionClose, function () {
       ipc.invoke('close')
     })
-  }
 
-  ipc.on('maximize', function (e) {
-    windowIsMaximized = true
-    updateCaptionButtons()
-  })
-  ipc.on('unmaximize', function (e) {
-    windowIsMaximized = false
-    updateCaptionButtons()
-  })
-  ipc.on('enter-full-screen', function (e) {
-    windowIsFullscreen = true
-    updateCaptionButtons()
-  })
-  ipc.on('leave-full-screen', function (e) {
-    windowIsFullscreen = false
-    updateCaptionButtons()
-  })
-
-  if (window.platformType === 'linux') {
-    linuxClose.addEventListener('click', function (e) {
-      ipc.invoke('close')
-    })
-    linuxMaximize.addEventListener('click', function (e) {
+    // Double click to maximize/restore on draggable header regions
+    function handleDblClick (e) {
+      if (e.target.closest('#tabs-inner, .windows-caption-buttons, #nav-action-bar, .navbar-action-button, .url-bar-box, #switch-task-button, #add-tab-button')) {
+        return
+      }
       if (windowIsFullscreen) {
         ipc.invoke('setFullScreen', false)
       } else if (windowIsMaximized) {
@@ -89,10 +119,68 @@ function initialize () {
       } else {
         ipc.invoke('maximize')
       }
-    })
-    linuxMinimize.addEventListener('click', function (e) {
-      ipc.invoke('minimize')
-    })
+    }
+
+    var dragArea = document.querySelector('.window-drag-area')
+    var tabTier = document.querySelector('.tab-strip-tier')
+    if (dragArea) {
+      dragArea.addEventListener('dblclick', handleDblClick)
+    }
+    if (tabTier) {
+      tabTier.addEventListener('dblclick', handleDblClick)
+    }
+  }
+
+  ipc.on('maximize', function (e) {
+    windowIsMaximized = true
+    document.body.classList.add('maximized')
+    updateCaptionButtons()
+  })
+
+  ipc.on('unmaximize', function (e) {
+    windowIsMaximized = false
+    document.body.classList.remove('maximized')
+    updateCaptionButtons()
+  })
+
+  ipc.on('restore', function (e) {
+    syncWindowState()
+  })
+
+  ipc.on('enter-full-screen', function (e) {
+    windowIsFullscreen = true
+    document.body.classList.add('fullscreen')
+    updateCaptionButtons()
+  })
+
+  ipc.on('leave-full-screen', function (e) {
+    windowIsFullscreen = false
+    document.body.classList.remove('fullscreen')
+    updateCaptionButtons()
+  })
+
+  if (window.platformType === 'linux') {
+    if (linuxClose) {
+      linuxClose.addEventListener('click', function (e) {
+        ipc.invoke('close')
+      })
+    }
+    if (linuxMaximize) {
+      linuxMaximize.addEventListener('click', function (e) {
+        if (windowIsFullscreen) {
+          ipc.invoke('setFullScreen', false)
+        } else if (windowIsMaximized) {
+          ipc.invoke('unmaximize')
+        } else {
+          ipc.invoke('maximize')
+        }
+      })
+    }
+    if (linuxMinimize) {
+      linuxMinimize.addEventListener('click', function (e) {
+        ipc.invoke('minimize')
+      })
+    }
   }
 }
 

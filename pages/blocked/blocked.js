@@ -56,26 +56,29 @@
     })
   }
 
-  // 4. Apply Active Theme
-  function applyTheme (theme, uiMode) {
-    document.body.classList.remove('dark-mode', 'islamic-mode')
+  // 4. Apply Active Theme and Layout Mode
+  let currentDarkTheme = false
+  let currentLayoutMode = 'standard'
 
-    if (uiMode === 'islamic' || theme === 'islamic') {
+  function updateTheme () {
+    document.body.classList.remove('dark-mode', 'islamic-mode')
+    document.body.setAttribute('data-ui-mode', currentLayoutMode)
+
+    if (currentLayoutMode === 'islamic') {
       document.body.classList.add('islamic-mode')
-    } else if (theme === 'dark') {
-      document.body.classList.add('dark-mode')
-    } else if (theme === 'light') {
-      // default light
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    } else if (currentDarkTheme) {
       document.body.classList.add('dark-mode')
     }
   }
 
-  if (typeof settings !== 'undefined' && settings.get) {
-    settings.get('theme', function (theme) {
-      settings.get('uiMode', function (uiMode) {
-        applyTheme(theme, uiMode)
-      })
+  if (typeof settings !== 'undefined' && settings.listen) {
+    settings.listen('darkThemeIsActive', function (value) {
+      currentDarkTheme = (value === true)
+      updateTheme()
+    })
+    settings.listen('uiLayoutMode', function (value) {
+      currentLayoutMode = value || 'standard'
+      updateTheme()
     })
   } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
     document.body.classList.add('dark-mode')

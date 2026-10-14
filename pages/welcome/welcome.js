@@ -43,11 +43,11 @@ layoutCards.forEach(function (card) {
 themeRadios.forEach(function (radio) {
   radio.addEventListener('change', function () {
     selectedTheme = radio.value
-    var themeValue = -1 // follow system
+    var themeValue = 2 // follow system (default)
     if (selectedTheme === 'dark') {
-      themeValue = 2
+      themeValue = 1 // always dark
     } else if (selectedTheme === 'light') {
-      themeValue = 0
+      themeValue = -1 // always light
     }
 
     if (typeof settings !== 'undefined' && settings.set) {
@@ -97,5 +97,18 @@ if (typeof settings !== 'undefined' && settings.get) {
         }
       })
     }
+  })
+
+  settings.get('darkMode', function (value) {
+    if (value === 1 || value === true) {
+      selectedTheme = 'dark'
+    } else if (value === -1) {
+      selectedTheme = 'light'
+    } else {
+      selectedTheme = 'system'
+    }
+    themeRadios.forEach(function (radio) {
+      radio.checked = (radio.value === selectedTheme)
+    })
   })
 }

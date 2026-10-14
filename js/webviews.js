@@ -158,6 +158,17 @@ const webviews = {
         height: window.innerHeight
       }
     } else {
+      var webviewsEl = document.getElementById('webviews')
+      if (webviewsEl) {
+        var rect = webviewsEl.getBoundingClientRect()
+        return {
+          x: Math.round(rect.left + webviews.viewMargins[3]),
+          y: Math.round(rect.top + webviews.viewMargins[0]),
+          width: Math.round(rect.width - webviews.viewMargins[1] - webviews.viewMargins[3]),
+          height: Math.round(rect.height - webviews.viewMargins[0] - webviews.viewMargins[2])
+        }
+      }
+
       var navbarEl = document.getElementById('navbar')
       var navbarHeight
       if (navbarEl && navbarEl.offsetHeight) {
@@ -168,13 +179,22 @@ const webviews = {
         navbarHeight = 36
       }
 
+      var bottomHeight = 0
+      if (document.documentElement) {
+        var computedStyle = window.getComputedStyle(document.documentElement)
+        var customBottom = parseInt(computedStyle.getPropertyValue('--chrome-bottom-height'), 10)
+        if (!isNaN(customBottom)) {
+          bottomHeight = customBottom
+        }
+      }
+
       const viewMargins = webviews.viewMargins
 
       let position = {
         x: 0 + Math.round(viewMargins[3]),
         y: 0 + Math.round(viewMargins[0]) + navbarHeight,
         width: window.innerWidth - Math.round(viewMargins[1] + viewMargins[3]),
-        height: window.innerHeight - Math.round(viewMargins[0] + viewMargins[2]) - navbarHeight
+        height: window.innerHeight - Math.round(viewMargins[0] + viewMargins[2]) - navbarHeight - bottomHeight
       }
 
       return position

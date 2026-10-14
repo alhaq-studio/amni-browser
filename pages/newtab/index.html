@@ -1,5 +1,390 @@
 <!DOCTYPE html>
-<html>
-  <head> </head>
-  <body></body>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>New Tab - Amni Browser</title>
+    <link rel="stylesheet" href="../pagebase.css" />
+    <link rel="stylesheet" href="../../ext/icons/iconfont.css" />
+    <style>
+      :root {
+        --ntp-bg: #f8fafc;
+        --ntp-card-bg: #ffffff;
+        --ntp-card-border: rgba(0, 0, 0, 0.08);
+        --ntp-text-primary: #0f172a;
+        --ntp-text-secondary: #64748b;
+        --ntp-accent: #2563eb;
+        --ntp-accent-rgb: 37, 99, 235;
+        --ntp-shield-green: #10b981;
+        --ntp-shield-gold: #d4af37;
+        --ntp-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+      }
+
+      body.dark-mode,
+      body.dark-theme {
+        --ntp-bg: #0f172a;
+        --ntp-card-bg: #1e293b;
+        --ntp-card-border: rgba(255, 255, 255, 0.08);
+        --ntp-text-primary: #f8fafc;
+        --ntp-text-secondary: #94a3b8;
+        --ntp-accent: #3b82f6;
+        --ntp-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      }
+
+      body[data-ui-mode="islamic"] {
+        --ntp-bg: #0d1f18;
+        --ntp-card-bg: #132a22;
+        --ntp-card-border: rgba(212, 175, 55, 0.2);
+        --ntp-text-primary: #f5f5f0;
+        --ntp-text-secondary: #a3b899;
+        --ntp-accent: #d4af37;
+        --ntp-accent-rgb: 212, 175, 55;
+      }
+
+      body[data-ui-mode="islamic"]:not(.dark-mode):not(.dark-theme) {
+        --ntp-bg: #f4f7f4;
+        --ntp-card-bg: #ffffff;
+        --ntp-card-border: rgba(212, 175, 55, 0.25);
+        --ntp-text-primary: #1b3022;
+        --ntp-text-secondary: #4a6b53;
+        --ntp-accent: #b38f2a;
+      }
+
+      body[data-ui-mode="minimalist"] .ntp-header {
+        margin-bottom: 1.5rem;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background-color: var(--ntp-bg);
+        color: var(--ntp-text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .ntp-container {
+        width: 100%;
+        max-width: 680px;
+        padding: 2rem 1.5rem;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .ntp-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 2rem;
+      }
+
+      .emblem-wrapper {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(var(--ntp-accent-rgb, 37, 99, 235), 0.12), rgba(var(--ntp-accent-rgb, 37, 99, 235), 0.04));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: var(--ntp-accent);
+        border: 1px solid var(--ntp-card-border);
+      }
+
+      body[data-ui-mode="islamic"] .emblem-wrapper {
+        color: var(--ntp-shield-gold);
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(16, 185, 129, 0.08));
+      }
+
+      .shield-svg {
+        width: 36px;
+        height: 36px;
+      }
+
+      .ntp-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.5rem 0;
+        color: var(--ntp-text-primary);
+      }
+
+      .ntp-subtitle {
+        font-size: 0.95rem;
+        color: var(--ntp-text-secondary);
+        margin: 0;
+        max-width: 480px;
+        line-height: 1.5;
+      }
+
+      .protection-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.85rem;
+        margin-top: 1rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background-color: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+      }
+
+      body[data-ui-mode="islamic"] .protection-badge {
+        background-color: rgba(212, 175, 55, 0.12);
+        color: var(--ntp-shield-gold);
+        border-color: rgba(212, 175, 55, 0.3);
+      }
+
+      .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: currentColor;
+        box-shadow: 0 0 6px currentColor;
+      }
+
+      .search-container {
+        width: 100%;
+        margin-bottom: 2rem;
+      }
+
+      .search-form {
+        position: relative;
+        width: 100%;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 52px;
+        padding: 0 54px 0 1.25rem;
+        box-sizing: border-box;
+        border-radius: 14px;
+        border: 1px solid var(--ntp-card-border);
+        background-color: var(--ntp-card-bg);
+        color: var(--ntp-text-primary);
+        font-size: 1rem;
+        box-shadow: var(--ntp-shadow);
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      .search-input:focus {
+        border-color: var(--ntp-accent);
+        box-shadow: 0 0 0 3px rgba(var(--ntp-accent-rgb, 37, 99, 235), 0.15), var(--ntp-shadow);
+      }
+
+      .search-button {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        bottom: 8px;
+        width: 36px;
+        border: none;
+        border-radius: 10px;
+        background-color: var(--ntp-accent);
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.15s;
+      }
+
+      .search-button:hover {
+        opacity: 0.9;
+      }
+
+      .search-button svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .actions-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+      }
+
+      .action-card {
+        background-color: var(--ntp-card-bg);
+        border: 1px solid var(--ntp-card-border);
+        border-radius: 12px;
+        padding: 1.15rem 1rem;
+        text-align: left;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        box-shadow: var(--ntp-shadow);
+        transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        cursor: pointer;
+      }
+
+      .action-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--ntp-accent);
+        box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.1);
+      }
+
+      .action-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background-color: rgba(var(--ntp-accent-rgb, 37, 99, 235), 0.08);
+        color: var(--ntp-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.25rem;
+      }
+
+      body[data-ui-mode="islamic"] .action-icon {
+        background-color: rgba(212, 175, 55, 0.1);
+        color: var(--ntp-shield-gold);
+      }
+
+      .action-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .action-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 0;
+        color: var(--ntp-text-primary);
+      }
+
+      .action-desc {
+        font-size: 0.78rem;
+        color: var(--ntp-text-secondary);
+        margin: 0;
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ntp-container" role="main" aria-label="Amni Browser Dashboard">
+      <header class="ntp-header">
+        <div class="emblem-wrapper" aria-hidden="true">
+          <svg class="shield-svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3L5 7v9c0 7.5 4.7 12.3 11 13 6.3-.7 11-5.5 11-13V7L16 3z"></path>
+            <path d="M12 16l3 3 5-5"></path>
+          </svg>
+        </div>
+        <h1 class="ntp-title">Amni Browser</h1>
+        <p class="ntp-subtitle">Focus-oriented browsing with zero tracking and on-device gaze protection.</p>
+        <div class="protection-badge" id="protection-status">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="protection-label">[PROTECTION ACTIVE]</span>
+        </div>
+      </header>
+
+      <section class="search-container" aria-label="Search or enter address">
+        <form class="search-form" id="search-form" action="#">
+          <input
+            type="text"
+            class="search-input"
+            id="search-input"
+            placeholder="Search the web or enter address..."
+            autocomplete="off"
+            autofocus
+            aria-label="Search the web or enter address"
+          />
+          <button type="submit" class="search-button" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <nav class="actions-grid" aria-label="Quick actions">
+        <a class="action-card" href="../settings/index.html#amni-blocker-settings" id="action-protection">
+          <div class="action-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h2 class="action-title">Protection Settings</h2>
+          <p class="action-desc">Configure Amni Blocker strictness and filter rules.</p>
+        </a>
+
+        <a class="action-card" href="../settings/index.html" id="action-preferences">
+          <div class="action-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <h2 class="action-title">Preferences</h2>
+          <p class="action-desc">Adjust theme, layout modes, and search provider.</p>
+        </a>
+
+        <a class="action-card" href="../welcome/index.html" id="action-welcome">
+          <div class="action-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+          <h2 class="action-title">Welcome Tour</h2>
+          <p class="action-desc">Review layout setup and browser features.</p>
+        </a>
+      </nav>
+    </div>
+
+    <script src="../../js/util/settings/settingsContent.js"></script>
+    <script>
+      (function () {
+        const form = document.getElementById('search-form')
+        const input = document.getElementById('search-input')
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault()
+          const raw = input.value.trim()
+          if (!raw) return
+
+          // Direct URL navigation
+          if (/^https?:\/\//i.test(raw)) {
+            window.location.href = raw
+            return
+          }
+
+          // Domain name pattern
+          if (/^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}(:\d+)?(\/.*)?$/i.test(raw)) {
+            window.location.href = 'https://' + raw
+            return
+          }
+
+          // Search query via DuckDuckGo
+          window.location.href = 'https://duckduckgo.com/?q=' + encodeURIComponent(raw)
+        })
+
+        // Live protection status sync
+        if (typeof settings !== 'undefined' && settings.get) {
+          const blockerEnabled = settings.get('amniBlockerEnabled') !== false
+          const badgeLabel = document.getElementById('protection-label')
+          if (badgeLabel) {
+            badgeLabel.textContent = blockerEnabled ? '[PROTECTION ACTIVE]' : '[PROTECTION PAUSED]'
+          }
+        }
+      })()
+    </script>
+  </body>
 </html>

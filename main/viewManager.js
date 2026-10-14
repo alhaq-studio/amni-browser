@@ -72,6 +72,29 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
     })
   })
 
+  view.webContents.on('will-navigate', function (event, url) {
+    if (typeof amniBlocker !== 'undefined' && (url.startsWith('http://') || url.startsWith('https://'))) {
+      const decision = amniBlocker.evaluate(url)
+      if (decision.blocked) {
+        event.preventDefault()
+        amniBlocker.incrementBlockedCount()
+        const blockedPageUrl = `min://app/pages/blocked/index.html?url=${encodeURIComponent(url)}&reason=${encodeURIComponent(decision.reason || 'content-policy')}&group=${encodeURIComponent(decision.groupName || 'Protected Content')}`
+        view.webContents.loadURL(blockedPageUrl)
+      }
+    }
+  })
+
+  view.webContents.on('did-navigate-in-page', function (event, url, isMainFrame) {
+    if (isMainFrame !== false && typeof amniBlocker !== 'undefined' && (url.startsWith('http://') || url.startsWith('https://'))) {
+      const decision = amniBlocker.evaluate(url)
+      if (decision.blocked) {
+        amniBlocker.incrementBlockedCount()
+        const blockedPageUrl = `min://app/pages/blocked/index.html?url=${encodeURIComponent(url)}&reason=${encodeURIComponent(decision.reason || 'content-policy')}&group=${encodeURIComponent(decision.groupName || 'Protected Content')}`
+        view.webContents.loadURL(blockedPageUrl)
+      }
+    }
+  })
+
   view.webContents.on('select-bluetooth-device', function (event, deviceList, callback) {
     event.preventDefault()
     callback('')
@@ -126,6 +149,20 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   })
 
   view.webContents.on('ipc-message', function (e, channel, data) {
+    if (channel === 'amniBlocker-redirect' || channel === 'amniBlocker-triggered') {
+      if (typeof amniBlocker !== 'undefined' && amniBlocker.incrementBlockedCount) {
+        amniBlocker.incrementBlockedCount()
+      }
+      var blockedPageUrl = (data && data.blockedUrl && typeof data.blockedUrl === 'string' && data.blockedUrl.startsWith('min://app/pages/blocked/'))
+        ? data.blockedUrl
+        : `min://app/pages/blocked/index.html?url=${encodeURIComponent((data && data.url) || '')}&reason=${encodeURIComponent((data && data.reason) || 'content-policy')}&group=${encodeURIComponent((data && data.group) || 'Protected Content')}`
+      if (typeof blockedPageUrl !== 'string' || !blockedPageUrl.startsWith('min://app/pages/blocked/')) {
+        blockedPageUrl = 'min://app/pages/blocked/index.html'
+      }
+      view.webContents.loadURL(blockedPageUrl)
+      return
+    }
+
     var senderURL
     try {
       senderURL = e.senderFrame.url
@@ -474,4 +511,21 @@ ipc.on('saveViewCapture', function (e, data) {
   })
 })
 
+// AmniBlur live settings sync: broadcast updated configuration to all active views
+if (typeof settings !== 'undefined' && settings.listen) {
+  settings.listen(function (key) {
+    if (key && (key.startsWith('amniBlur') || key === 'amniBlurEnabled')) {
+      const config = typeof amniBlurManager !== 'undefined' ? amniBlurManager.getConfig('') : null
+      for (const id in viewMap) {
+        if (viewMap[id] && viewMap[id].webContents && !viewMap[id].webContents.isDestroyed()) {
+          try {
+            viewMap[id].webContents.send('amniblur-config-changed', config)
+          } catch (err) {}
+        }
+      }
+    }
+  })
+}
+
 global.getView = getView
+

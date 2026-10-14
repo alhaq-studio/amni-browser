@@ -123,7 +123,7 @@
   opacity: 1;
   transform: none;
   transition: opacity 0.15s ease, transform 0.15s ease;
-  z-index: 3;
+  z-index: 100;
 }
 
 #task-overlay[hidden] {
