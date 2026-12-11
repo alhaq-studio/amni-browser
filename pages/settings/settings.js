@@ -851,7 +851,10 @@ var extensionAPI = {
       try {
         if (message === 'extension-get-all-installed') return window.amniExtensionsBridge.getAll()
         if (message === 'extension-load-unpacked-dialog') return window.amniExtensionsBridge.loadUnpackedDialog()
+        if (message === 'extension-load-package-dialog') return window.amniExtensionsBridge.loadPackageDialog ? window.amniExtensionsBridge.loadPackageDialog() : (ipc ? ipc.invoke('extension-load-package-dialog') : null)
         if (message === 'extension-load-unpacked-path') return window.amniExtensionsBridge.loadUnpackedPath(payload ? payload.path : '')
+        if (message === 'extension-load-package') return window.amniExtensionsBridge.loadPackage ? window.amniExtensionsBridge.loadPackage(payload ? payload.path : '') : (ipc ? ipc.invoke('extension-load-package', payload ? payload.path : '') : null)
+        if (message === 'extension-toggle-enabled') return window.amniExtensionsBridge.toggleEnabled ? window.amniExtensionsBridge.toggleEnabled(payload) : (ipc ? ipc.invoke('extension-toggle-enabled', payload) : null)
         if (message === 'extension-unload') return window.amniExtensionsBridge.unload(payload ? payload.extId : '')
         if (message === 'extension-open-options') return window.amniExtensionsBridge.openOptions(payload ? payload.extId : '')
       } catch (err) {
@@ -862,8 +865,9 @@ var extensionAPI = {
     // 2. Direct ipcRenderer API if available
     if (typeof ipc !== 'undefined' && ipc && typeof ipc.invoke === 'function') {
       try {
-        if (message === 'extension-load-unpacked-path') return ipc.invoke(message, payload ? payload.path : '')
+        if (message === 'extension-load-unpacked-path' || message === 'extension-load-package') return ipc.invoke(message, payload ? payload.path : '')
         if (message === 'extension-unload' || message === 'extension-open-options') return ipc.invoke(message, payload ? payload.extId : '')
+        if (message === 'extension-toggle-enabled') return ipc.invoke(message, payload)
         return ipc.invoke(message)
       } catch (err) {
         console.warn('[WARN] ipc.invoke failed, falling back to postMessage:', err)
@@ -942,6 +946,11 @@ function renderExtensionsList (extensions) {
     var card = document.createElement('div')
     card.className = 'extension-card'
 
+    var isEnabled = ext.enabled !== false
+    if (!isEnabled) {
+      card.classList.add('disabled')
+    }
+
     var leftSection = document.createElement('div')
     leftSection.style.cssText = 'display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;'
 
@@ -966,8 +975,19 @@ function renderExtensionsList (extensions) {
     versionSpan.textContent = `v${ext.version || '1.0'}`
     versionSpan.style.cssText = 'font-size: 11px; opacity: 0.7;'
 
+    var badgeSpan = document.createElement('span')
+    badgeSpan.className = 'extension-badge'
+    badgeSpan.textContent = 'MV' + (ext.manifestVersion || 2)
+
+    var statusTag = document.createElement('span')
+    statusTag.style.cssText = 'font-size: 10px; font-weight: 600; padding: 2px 5px; border-radius: 3px; ' +
+      (isEnabled ? 'background: rgba(16, 185, 129, 0.15); color: #10b981;' : 'background: rgba(107, 114, 128, 0.15); color: #6b7280;')
+    statusTag.textContent = isEnabled ? '[ACTIVE]' : '[DISABLED]'
+
     titleRow.appendChild(nameSpan)
     titleRow.appendChild(versionSpan)
+    titleRow.appendChild(badgeSpan)
+    titleRow.appendChild(statusTag)
 
     var descDiv = document.createElement('div')
     descDiv.textContent = ext.description || 'No description provided.'
@@ -988,6 +1008,35 @@ function renderExtensionsList (extensions) {
 
     var rightSection = document.createElement('div')
     rightSection.style.cssText = 'display: flex; align-items: center; gap: 8px; flex-shrink: 0;'
+
+    // Enable/Disable switch
+    var switchLabel = document.createElement('label')
+    switchLabel.className = 'extension-switch'
+    switchLabel.title = isEnabled ? 'Disable extension' : 'Enable extension'
+
+    var switchInput = document.createElement('input')
+    switchInput.type = 'checkbox'
+    switchInput.checked = isEnabled
+    switchInput.onchange = async function () {
+      var willEnable = this.checked
+      switchInput.disabled = true
+      var res = await extensionAPI.invoke('extension-toggle-enabled', { extId: ext.id, enabled: willEnable })
+      switchInput.disabled = false
+      if (res && res.success) {
+        showFeedback(`[SUCCESS] Extension ${willEnable ? 'enabled' : 'disabled'}: ${ext.name || ext.id}`, 'success')
+        loadExtensionsList()
+      } else {
+        switchInput.checked = !willEnable
+        showFeedback(`[ERROR] Failed to toggle extension: ${(res && res.error) || 'Unknown error'}`, 'error')
+      }
+    }
+
+    var switchSlider = document.createElement('span')
+    switchSlider.className = 'extension-slider'
+
+    switchLabel.appendChild(switchInput)
+    switchLabel.appendChild(switchSlider)
+    rightSection.appendChild(switchLabel)
 
     if (ext.hasOptions) {
       var optionsBtn = document.createElement('button')
@@ -1111,5 +1160,137 @@ if (btnReloadExtensions) {
   })
 }
 
+// Marketplace Links & Discovery
+var btnOpenChromeWebStore = document.getElementById('btn-open-chrome-webstore')
+var btnOpenMozillaAddons = document.getElementById('btn-open-mozilla-addons')
+var btnLoadPackageFile = document.getElementById('btn-load-package-file')
+var extensionsDropzone = document.getElementById('extensions-dropzone')
+
+function openExternalMarketplace (url) {
+  try {
+    window.open(url, '_blank')
+  } catch (e) {
+    window.location.href = url
+  }
+}
+
+if (btnOpenChromeWebStore) {
+  btnOpenChromeWebStore.addEventListener('click', function () {
+    openExternalMarketplace('https://chromewebstore.google.com/')
+  })
+}
+
+if (btnOpenMozillaAddons) {
+  btnOpenMozillaAddons.addEventListener('click', function () {
+    openExternalMarketplace('https://addons.mozilla.org/')
+  })
+}
+
+// Curated Extensions Shelf Buttons
+var curatedButtons = document.querySelectorAll('.btn-curated-install')
+curatedButtons.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var storeUrl = this.getAttribute('data-store-url')
+    if (storeUrl) {
+      openExternalMarketplace(storeUrl)
+    }
+  })
+})
+
+// Package File Dialog (.xpi / .crx / .zip)
+if (btnLoadPackageFile) {
+  btnLoadPackageFile.addEventListener('click', async function () {
+    btnLoadPackageFile.disabled = true
+    var originalText = btnLoadPackageFile.innerHTML
+    btnLoadPackageFile.innerHTML = '<span>Selecting package...</span>'
+
+    try {
+      var res = await extensionAPI.invoke('extension-load-package-dialog')
+      if (res && res.success) {
+        showFeedback(`[SUCCESS] Package installed: ${res.name || res.id}`, 'success')
+        loadExtensionsList()
+      } else if (res && res.error) {
+        showFeedback(`[ERROR] Failed to install package: ${res.error}`, 'error')
+      }
+    } catch (err) {
+      showFeedback(`[ERROR] Package install error: ${err.message}`, 'error')
+    } finally {
+      btnLoadPackageFile.disabled = false
+      btnLoadPackageFile.innerHTML = originalText
+    }
+  })
+}
+
+// Drag and Drop Extension Packages (.xpi / .crx / .zip)
+if (extensionsDropzone) {
+  extensionsDropzone.addEventListener('dragover', function (e) {
+    e.preventDefault()
+    e.stopPropagation()
+    extensionsDropzone.classList.add('dragover')
+  })
+
+  extensionsDropzone.addEventListener('dragleave', function (e) {
+    e.preventDefault()
+    e.stopPropagation()
+    extensionsDropzone.classList.remove('dragover')
+  })
+
+  extensionsDropzone.addEventListener('drop', async function (e) {
+    e.preventDefault()
+    e.stopPropagation()
+    extensionsDropzone.classList.remove('dragover')
+
+    var files = e.dataTransfer ? e.dataTransfer.files : []
+    if (!files || files.length === 0) return
+
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i]
+      if (file && file.path) {
+        var lower = file.path.toLowerCase()
+        if (lower.endsWith('.xpi') || lower.endsWith('.crx') || lower.endsWith('.zip')) {
+          showFeedback(`[INFO] Installing package: ${file.name}...`, 'success')
+          try {
+            var res = await extensionAPI.invoke('extension-load-package', { path: file.path })
+            if (res && res.success) {
+              showFeedback(`[SUCCESS] Package installed: ${res.name || res.id}`, 'success')
+              loadExtensionsList()
+            } else {
+              showFeedback(`[ERROR] Failed to install ${file.name}: ${(res && res.error) || 'Unknown error'}`, 'error')
+            }
+          } catch (err) {
+            showFeedback(`[ERROR] Install error: ${err.message}`, 'error')
+          }
+        } else {
+          showFeedback(`[ERROR] Unsupported file: ${file.name} (must be .xpi, .crx, or .zip)`, 'error')
+        }
+      }
+    }
+  })
+
+  extensionsDropzone.addEventListener('click', function () {
+    if (btnLoadPackageFile) btnLoadPackageFile.click()
+  })
+}
+
+// Listen for downloaded extension packages from Web Stores (e.g. AMO direct downloads)
+if (typeof ipc !== 'undefined' && ipc && typeof ipc.on === 'function') {
+  ipc.on('extension-package-downloaded', async function (e, data) {
+    var pkgPath = data && (data.path || data.filePath)
+    var pkgName = (data && (data.name || data.filename)) || (pkgPath ? pkgPath.split(/[/\\]/).pop() : '')
+    if (pkgPath && pkgName) {
+      if (confirm(`Install Extension: Would you like to add "${pkgName}" to Amni Browser?`)) {
+        var res = await extensionAPI.invoke('extension-load-package', { path: pkgPath })
+        if (res && res.success) {
+          showFeedback(`[SUCCESS] Extension installed: ${res.name || res.id}`, 'success')
+          loadExtensionsList()
+        } else {
+          showFeedback(`[ERROR] Failed to install extension: ${(res && res.error) || 'Unknown error'}`, 'error')
+        }
+      }
+    }
+  })
+}
+
 loadExtensionsList()
+
 

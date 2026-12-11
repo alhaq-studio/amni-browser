@@ -118,6 +118,18 @@ try {
       loadUnpackedPath: function (dirPath) {
         return ipc.invoke('extension-load-unpacked-path', dirPath)
       },
+      loadPackageDialog: function () {
+        return ipc.invoke('extension-load-package-dialog')
+      },
+      loadPackage: function (packagePath) {
+        return ipc.invoke('extension-load-package', packagePath)
+      },
+      toggleEnabled: function (data) {
+        return ipc.invoke('extension-toggle-enabled', data)
+      },
+      getMarketplaces: function () {
+        return ipc.invoke('extension-get-marketplaces')
+      },
       unload: function (extId) {
         return ipc.invoke('extension-unload', extId)
       },

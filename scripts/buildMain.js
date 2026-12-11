@@ -39,6 +39,17 @@ function buildMain () {
   })
 
   fs.writeFileSync(outFile, output, 'utf-8')
+
+  // Ensure chrome-web-store preload scripts are synced to dist and root
+  try {
+    const cwsPreloadSrc = path.resolve(__dirname, '../node_modules/electron-chrome-web-store/dist/chrome-web-store.preload.js')
+    if (fs.existsSync(cwsPreloadSrc)) {
+      fs.copyFileSync(cwsPreloadSrc, path.resolve(__dirname, '../dist/chrome-web-store.preload.js'))
+      fs.copyFileSync(cwsPreloadSrc, path.resolve(__dirname, '../chrome-web-store.preload.js'))
+    }
+  } catch (cwsSyncErr) {
+    console.warn('[WARN] Failed to sync chrome-web-store preload script:', cwsSyncErr)
+  }
 }
 
 if (module.parent) {

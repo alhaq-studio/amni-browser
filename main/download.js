@@ -51,6 +51,50 @@ function downloadHandler (event, item, webContents) {
       status: state,
       size: { received: item.getTotalBytes(), total: item.getTotalBytes() }
     })
+
+    if (state === 'completed' && item.getSavePath()) {
+      const lower = item.getSavePath().toLowerCase()
+      if (lower.endsWith('.xpi') || lower.endsWith('.crx')) {
+        const pkgPath = item.getSavePath()
+        const pkgName = savePathFilename || path.basename(pkgPath)
+        sendIPCToWindow(sourceWindow, 'extension-package-downloaded', {
+          path: pkgPath,
+          name: pkgName,
+          url: item.getURL ? item.getURL() : ''
+        })
+
+        // Prompt user to install downloaded extension package directly
+        try {
+          const { dialog } = require('electron')
+          const winToPrompt = sourceWindow || (typeof windows !== 'undefined' && windows.getCurrent() ? windows.getCurrent().win : null)
+          if (dialog && typeof dialog.showMessageBox === 'function') {
+            dialog.showMessageBox(winToPrompt, {
+              type: 'question',
+              buttons: ['Install Extension', 'Cancel'],
+              defaultId: 0,
+              cancelId: 1,
+              title: 'Install Extension',
+              message: `Install Extension: Would you like to add "${pkgName}" to Amni Browser?`
+            }).then(({ response }) => {
+              if (response === 0 && typeof extensionManager !== 'undefined') {
+                extensionManager.loadExtensionPackage({ path: pkgPath }).then(res => {
+                  if (res && res.success) {
+                    console.log('[SUCCESS] Extension installed from package download:', res.name || res.id)
+                    extensionManager.broadcastExtensionList()
+                  } else {
+                    console.error('[ERROR] Failed to install extension package:', res && res.error)
+                  }
+                })
+              }
+            }).catch(err => {
+              console.error('[ERROR] Failed to show extension installation prompt:', err)
+            })
+          }
+        } catch (promptErr) {
+          console.error('[ERROR] Error showing extension download prompt:', promptErr)
+        }
+      }
+    }
   })
   return true
 }

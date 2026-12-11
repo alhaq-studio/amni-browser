@@ -73,6 +73,12 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   })
 
   view.webContents.on('will-navigate', function (event, url) {
+    if (typeof extensionManager !== 'undefined' && typeof extensionManager.isPackageUrl === 'function' && extensionManager.isPackageUrl(url)) {
+      event.preventDefault()
+      extensionManager.installExtensionFromUrl(url)
+      return
+    }
+
     if (typeof amniBlocker !== 'undefined' && (url.startsWith('http://') || url.startsWith('https://'))) {
       const decision = amniBlocker.evaluate(url)
       if (decision.blocked) {
@@ -101,6 +107,13 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   })
 
   view.webContents.setWindowOpenHandler(function (details) {
+    if (details.url && typeof extensionManager !== 'undefined' && typeof extensionManager.isPackageUrl === 'function' && extensionManager.isPackageUrl(details.url)) {
+      extensionManager.installExtensionFromUrl(details.url)
+      return {
+        action: 'deny'
+      }
+    }
+
     if (details.url && !filterPopups(details.url)) {
       return {
         action: 'deny'
@@ -543,6 +556,8 @@ ipc.on('getCapture', function (e, data) {
     }
     img = img.resize({ width: data.width, height: data.height })
     e.sender.send('captureData', { id: data.id, url: img.toDataURL() })
+  }).catch(function (err) {
+    // Suppress transient UnknownVizError or compositor failures during navigation/sleep
   })
 })
 
@@ -554,6 +569,8 @@ ipc.on('saveViewCapture', function (e, data) {
 
   view.webContents.capturePage().then(function (image) {
     view.webContents.downloadURL(image.toDataURL())
+  }).catch(function (err) {
+    console.warn('saveViewCapture failed:', err)
   })
 })
 

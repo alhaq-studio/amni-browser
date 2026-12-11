@@ -268,7 +268,78 @@
       </div>
 
       <div class="setting-section">
-        <div class="extension-load-bar">
+        <label>Extension Marketplaces &amp; Sources</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Discover and install extensions from official web stores or load directly from package archives (.xpi / .crx).
+        </div>
+        <div class="extension-load-bar" style="margin-top: 8px;">
+          <button id="btn-open-chrome-webstore" class="action-button secondary" title="Browse extensions on the Chrome Web Store">
+            <i class="i carbon:store"></i>
+            <span>Chrome Web Store</span>
+          </button>
+          <button id="btn-open-mozilla-addons" class="action-button secondary" title="Browse add-ons on Mozilla Add-ons (AMO)">
+            <i class="i carbon:store"></i>
+            <span>Firefox Add-ons (AMO)</span>
+          </button>
+          <button id="btn-load-package-file" class="action-button secondary" title="Install extension from .xpi, .crx, or .zip package file">
+            <i class="i carbon:document-add"></i>
+            <span>Install Package (.xpi / .crx)...</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Curated Extensions Shelf -->
+      <div class="setting-section" id="extensions-curated-section">
+        <label>Curated Privacy &amp; Productivity Extensions</label>
+        <div class="settings-info-subheading setting-secondary-label">
+          Recommended ethical extensions compatible with Amni Browser.
+        </div>
+        <div class="curated-extensions-grid">
+          <div class="curated-extension-card">
+            <div class="curated-card-header">
+              <i class="i carbon:security" style="font-size: 20px; color: #ef4444;"></i>
+              <div>
+                <strong>uBlock Origin</strong>
+                <div class="curated-card-desc">Efficient wide-spectrum content blocker and tracker guard.</div>
+              </div>
+            </div>
+            <button class="action-button secondary btn-curated-install" data-store-url="https://chromewebstore.google.com/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm">
+              <i class="i carbon:launch"></i>
+              <span>Get on Web Store</span>
+            </button>
+          </div>
+          <div class="curated-extension-card">
+            <div class="curated-card-header">
+              <i class="i carbon:asleep" style="font-size: 20px; color: #3b82f6;"></i>
+              <div>
+                <strong>Dark Reader</strong>
+                <div class="curated-card-desc">Dark mode for every website to care for your eyes.</div>
+              </div>
+            </div>
+            <button class="action-button secondary btn-curated-install" data-store-url="https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh">
+              <i class="i carbon:launch"></i>
+              <span>Get on Web Store</span>
+            </button>
+          </div>
+          <div class="curated-extension-card">
+            <div class="curated-card-header">
+              <i class="i carbon:password" style="font-size: 20px; color: #10b981;"></i>
+              <div>
+                <strong>Bitwarden</strong>
+                <div class="curated-card-desc">Secure and free open-source password manager.</div>
+              </div>
+            </div>
+            <button class="action-button secondary btn-curated-install" data-store-url="https://chromewebstore.google.com/detail/bitwarden-free-password-m/nngceckbapebfimnlniiiahkandclblb">
+              <i class="i carbon:launch"></i>
+              <span>Get on Web Store</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <label>Load &amp; Develop Extensions</label>
+        <div class="extension-load-bar" style="margin-top: 8px;">
           <button id="btn-load-unpacked-extension" class="action-button" title="Open folder picker to load an unpacked extension">
             <i class="i carbon:folder-add"></i>
             <span>Load Unpacked Extension...</span>
@@ -290,12 +361,20 @@
             <span>Load Path</span>
           </button>
         </div>
+
+        <!-- Drag and Drop Zone -->
+        <div id="extensions-dropzone" class="extensions-dropzone" style="margin-top: 10px;">
+          <i class="i carbon:upload" style="font-size: 20px; opacity: 0.6;"></i>
+          <span>Drag and drop .xpi or .crx extension packages here to install</span>
+        </div>
+
         <div id="extensions-feedback-banner" class="extensions-feedback-banner" role="status" aria-live="polite"></div>
       </div>
 
       <div class="setting-section" id="extensions-list-section">
-        <div class="setting-secondary-label" id="extensions-empty-msg" style="margin-bottom: 1em;">No external extensions loaded yet. Use "Load Unpacked Extension..." to load AmniHaze or other unpacked extensions.</div>
-        <div id="extensions-cards-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        <label>Installed Extensions</label>
+        <div class="setting-secondary-label" id="extensions-empty-msg" style="margin-bottom: 1em; margin-top: 4px;">No external extensions loaded yet. Use Chrome Web Store, Mozilla Add-ons, or "Load Unpacked Extension..." to add extensions.</div>
+        <div id="extensions-cards-list" style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;"></div>
       </div>
     </div>
 

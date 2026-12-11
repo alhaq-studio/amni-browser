@@ -722,3 +722,136 @@ html {
   border-color: rgba(255, 255, 255, 0.2);
 }
 
+/* Curated Extensions Grid & Cards */
+.curated-extensions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.curated-extension-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  background: rgba(128, 128, 128, 0.05);
+  gap: 10px;
+}
+
+.curated-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.curated-card-desc {
+  font-size: 11px;
+  opacity: 0.75;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.btn-curated-install {
+  align-self: flex-start;
+  font-size: 11px !important;
+  padding: 4px 10px !important;
+}
+
+/* Extensions Drag and Drop Zone */
+.extensions-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 2px dashed rgba(128, 128, 128, 0.3);
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.03);
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.extensions-dropzone.dragover {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.dark-mode .extensions-dropzone {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.dark-mode .extensions-dropzone.dragover {
+  border-color: #60a5fa;
+  background: rgba(59, 130, 246, 0.15);
+}
+
+/* Extension Card Enhancements & Toggle Switches */
+.extension-card.disabled {
+  opacity: 0.65;
+}
+
+.extension-switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+.extension-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.extension-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(128, 128, 128, 0.3);
+  transition: 0.2s ease;
+  border-radius: 20px;
+}
+
+.extension-slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: 0.2s ease;
+  border-radius: 50%;
+}
+
+.extension-switch input:checked + .extension-slider {
+  background-color: #10b981;
+}
+
+.extension-switch input:checked + .extension-slider:before {
+  transform: translateX(16px);
+}
+
+.extension-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  background: rgba(128, 128, 128, 0.15);
+  color: inherit;
+}
+
+

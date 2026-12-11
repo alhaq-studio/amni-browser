@@ -8,3 +8,6 @@ main.build.js
 package-lock.json
 yarn.lock
 amni-browser.code-workspace
+
+# OAuth client secrets
+client_secret_*.json
