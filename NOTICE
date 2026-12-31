@@ -1,0 +1,17 @@
+Amni Browser
+Copyright 2025-2026 Al-Haq Studio (https://alhaq.uk)
+
+This product is a derivative work based on Min Browser
+(https://github.com/minbrowser/min), originally developed by PalmerAL and
+Min Browser contributors, and licensed under the Apache License, Version 2.0.
+
+In accordance with Section 4(b) and Section 4(d) of the Apache License,
+Version 2.0:
+- Original copyright, patent, trademark, and attribution notices from
+  `minbrowser/min` are preserved in the source tree and in `LICENSE.txt`.
+- Modifications for the Amni Browser distribution are maintained by
+  Al-Haq Studio.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this software except in compliance with the License. A copy of the License
+is included in the `LICENSE.txt` file in this repository.

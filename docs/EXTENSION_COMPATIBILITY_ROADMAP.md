@@ -5,7 +5,7 @@
 Amni Browser is engineered to provide a private, high-performance web experience with native WebExtension support. Because standard Electron runtimes do not implement full Google Chrome proprietary backends (such as Google Account cloud sync for `chrome.storage.sync` or the headless `chrome.offscreen` API), extensions utilizing advanced web capabilities—specifically on-device AI models requiring WebGPU, Canvas, and persistent long-lived port connections—require deterministic runtime adaptations.
 
 This document establishes:
-1. The **Isolated Build Variant Architecture**, allowing extensions (like AmniHaze) to compile optimized distributions for Amni Browser without altering upstream source trees or standard store packages (`build/chrome`, `build/firefox`).
+1. The **Isolated Build Variant Architecture**, allowing extensions (like AmniHaze) to compile optimised distributions for Amni Browser without altering upstream source trees or standard store packages (`build/chrome`, `build/firefox`).
 2. The **Root Cause Analysis** and resolution of the AmniHaze visual blur stall in Amni Browser.
 3. The **Phased Compatibility Roadmap** for achieving complete, friction-free extension support across the Chromium and Mozilla Firefox ecosystems.
 
@@ -95,7 +95,7 @@ graph TD
      - Intercept CRX3 binary downloads and automatically route them to `loadExtensionPackage`.
   2. **Action Badges & Popups**:
      - Implement proper anchor positioning for extension popup windows relative to browser toolbar action icons.
-     - Support dynamic badge text, badge background color, and icon state changes via `chrome.action` API.
+     - Support dynamic badge text, badge background colour, and icon state changes via `chrome.action` API.
   3. **DeclarativeNetRequest Rule Enforcement**:
      - Ensure static rulesets (`ruleset_1`, regex filters) and dynamic session rules from extensions like ad blockers (e.g., uBlock Origin) are applied to network requests in `persist:webcontent`.
 

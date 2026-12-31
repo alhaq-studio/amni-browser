@@ -8,7 +8,7 @@ By default, Min sends some statistics about how it's used. Currently, these incl
 * How often you use certain features in Min
 * An anonymous ID representing your installation of Min
 
-Collecting this data allows us to prioritize which devices and operating systems we test and which features we work on.
+Collecting this data allows us to prioritise which devices and operating systems we test and which features we work on.
 
 Min does not send:
 * Anything that can be used to personally identify you

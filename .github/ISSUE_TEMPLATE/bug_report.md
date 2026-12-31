@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report unexpected behavior in Min
+about: Report unexpected behaviour in Min
 title: ""
 labels: bug
 assignees: ""
@@ -10,9 +10,9 @@ assignees: ""
 - **Operating system:**
 <!-- e.g. "Windows 10", "macOS 10.14" -->
 
-## Expected Behavior
+## Expected Behaviour
 
-## Actual Behavior
+## Actual Behaviour
 
 ## To Reproduce
 

@@ -16,7 +16,7 @@
 | 7 | R2.2 Blocked Theme & Layout Mode | ORIGINAL_REQUEST §R2.2 | 5 | 5 | Yes | Yes |
 | 8 | R2.3 Lock Icon & Allow Domain Action | ORIGINAL_REQUEST §R2.3 | 5 | 5 | Yes | Yes |
 | 9 | R2.4 Domain Sanitization & Settings Sync | ORIGINAL_REQUEST §R2.4 | 5 | 5 | Yes | Yes |
-| 10 | R2.5 Two-Tier Overlaps & Tab Color | ORIGINAL_REQUEST §R2.5 | 5 | 5 | Yes | Yes |
+| 10 | R2.5 Two-Tier Overlaps & Tab Colour | ORIGINAL_REQUEST §R2.5 | 5 | 5 | Yes | Yes |
 | 11 | R3.1 Islamic Mode Across Surfaces | ORIGINAL_REQUEST §R3.1 | 5 | 5 | Yes | Yes |
 | 12 | R3.2 DOM Shield Popover | ORIGINAL_REQUEST §R3.2 | 5 | 5 | Yes | Yes |
 | 13 | R3.3 "Min" to "Amni Browser" Rebranding | ORIGINAL_REQUEST §R3.3 | 5 | 5 | Yes | Yes |
